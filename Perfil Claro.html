@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Perfil Claro — Portal de personas que buscan empleo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet"/>
+<style>
+/* ==== Tokens de tema (idénticos a Vacante Clara) ==== */
+:root{
+  --bg:#fbf3ea; --surface:#ffffff; --surface-2:#F1F2F4;
+  --ink:#2c2b2b; --ink-soft:#4c4948; --muted:#827d79; --faint:#aaa49f;
+  --line:#ece3d8; --line-2:#f3ebe1;
+  --accent:#e11d41;
+  --brand-blue:#2630c2; --brand-cream:#fbefe2;
+  --bias:#b5832f; --bias-bg:#faf3e6;
+  --good:#1f8a5b; --good-bg:#e9f5ef;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 1px 2px rgba(60,40,20,.05), 0 8px 28px -16px rgba(60,40,20,.18);
+  --shadow-sm:0 1px 2px rgba(60,40,20,.06);
+  --font:"Hanken Grotesk",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+#root{height:100%;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:color-mix(in oklab,var(--accent) 22%,transparent);}
+
+/* ---------- App layout ---------- */
+.vc-app{height:100%;display:flex;flex-direction:column;}
+.vc-header{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 26px;background:color-mix(in oklab,var(--surface) 80%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;}
+.vc-brand{display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;}
+.vc-logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  color:#fff;font-size:17px;box-shadow:var(--shadow-sm);}
+.vc-brand-txt{display:flex;flex-direction:column;line-height:1.2;white-space:nowrap;text-align:left;}
+.vc-brand-txt strong{font-size:15.5px;letter-spacing:-.01em;color:var(--ink);}
+.vc-brand-txt small{font-size:12px;color:var(--muted);}
+.vc-header-tools{display:flex;gap:8px;}
+.vc-main{flex:1;min-height:0;overflow:auto;}
+
+/* ---------- Buttons ---------- */
+.vc-btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;
+  font-size:14px;font-weight:600;padding:9px 15px;border:1px solid transparent;
+  transition:.15s ease;white-space:nowrap;}
+.vc-btn.sm{padding:7px 12px;font-size:13px;}
+.vc-btn.solid{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm);}
+.vc-btn.solid:hover{filter:brightness(1.06);}
+.vc-btn.solid:disabled{opacity:.45;cursor:not-allowed;filter:none;}
+.vc-btn.ghost{background:var(--surface);color:var(--ink-soft);border-color:var(--line);}
+.vc-btn.ghost:hover{background:var(--surface-2);border-color:#dad8d3;}
+.vc-btn.ghost:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------- Stage ---------- */
+.vc-stage{max-width:980px;margin:0 auto;padding:34px 26px 80px;}
+.vc-stage.narrow{max-width:760px;}
+
+/* ---------- Progress ---------- */
+.vc-progress{height:5px;background:var(--line-2);border-radius:99px;overflow:hidden;}
+.vc-progress-bar{height:100%;border-radius:99px;transition:width .35s cubic-bezier(.4,0,.2,1);}
+
+/* ---------- Rows / fields ---------- */
+.vc-row{display:flex;flex-direction:column;gap:9px;}
+.vc-row-label{display:flex;flex-direction:column;gap:2px;}
+.vc-row-label > span{font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.005em;}
+.vc-row-label small{font-size:12.5px;color:var(--muted);}
+.vc-row-label .vc-explain{font-size:12.8px;line-height:1.5;color:var(--ink-soft);}
+.vc-row-label .vc-eg{font-size:12px;color:var(--muted);font-style:italic;margin-top:1px;}
+.vc-req{color:#c0683f;font-style:normal;margin-left:3px;}
+.vc-field-wrap{display:flex;flex-direction:column;gap:6px;}
+.vc-input{width:100%;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:11px 13px;font-size:14.5px;color:var(--ink);
+  font-family:inherit;transition:.15s;}
+.vc-input::placeholder{color:var(--faint);}
+.vc-input:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in oklab,var(--accent) 15%,transparent);}
+.vc-textarea{resize:vertical;min-height:84px;line-height:1.5;}
+.vc-input-err{border-color:#d08a6a;}
+.vc-err{font-size:12.5px;color:#b5613a;margin:0;}
+
+/* select */
+.vc-select-wrap{position:relative;display:flex;align-items:center;}
+.vc-select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;}
+.vc-select-wrap svg{position:absolute;right:13px;pointer-events:none;color:var(--muted);}
+
+/* money */
+.vc-money{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:0 13px;transition:.15s;}
+.vc-money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent) 15%,transparent);}
+.vc-money-sign{color:var(--muted);font-weight:600;}
+.vc-money-input{border:none;box-shadow:none;background:transparent;flex:1;padding:11px 8px;}
+.vc-money-input:focus{outline:none;box-shadow:none;}
+.vc-money-cur{font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.04em;}
+
+/* pick chips (select / yesno / multi) */
+.vc-chips-pick{display:flex;flex-wrap:wrap;gap:8px;}
+.vc-pick{background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:8px 14px;font-size:13.5px;font-weight:500;color:var(--ink-soft);transition:.14s;text-align:left;}
+.vc-pick:hover{border-color:#d5d3ce;background:var(--surface-2);}
+.vc-pick.on{background:color-mix(in oklab,var(--accent) 12%,white);
+  border-color:var(--accent);color:color-mix(in oklab,var(--accent) 75%,black);font-weight:600;}
+
+/* ---------- Autocomplete (departamentos / municipios) ---------- */
+.pc-ac{position:relative;}
+.pc-ac-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;margin:0;padding:5px;
+  list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);max-height:244px;overflow:auto;}
+.pc-ac-item{padding:9px 11px;border-radius:8px;font-size:14px;color:var(--ink-soft);cursor:pointer;}
+.pc-ac-item:hover,.pc-ac-item.hi{background:var(--surface-2);color:var(--ink);}
+.pc-ac-empty{padding:9px 11px;font-size:13px;color:var(--muted);font-style:italic;}
+.pc-ac-more{padding:6px 11px 3px;font-size:11.5px;color:var(--faint);}
+
+/* ---------- Selector de oficios (CUOC 2025) ---------- */
+.pc-of{display:flex;flex-direction:column;gap:11px;}
+.pc-of-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.pc-of-chip{display:inline-flex;align-items:center;gap:8px;background:color-mix(in oklab,var(--accent) 12%,white);
+  border:1px solid var(--accent);color:color-mix(in oklab,var(--accent) 78%,black);
+  border-radius:99px;padding:6px 7px 6px 14px;font-size:13.5px;font-weight:600;}
+.pc-of-chip button{border:none;background:color-mix(in oklab,var(--accent) 22%,white);color:inherit;
+  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;padding:0;}
+.pc-of-chip button:hover{background:var(--accent);color:#fff;}
+.pc-of-results,.pc-of-tree{list-style:none;margin:0;padding:5px;display:flex;flex-direction:column;gap:2px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm);
+  max-height:320px;overflow:auto;}
+.pc-of-item,.pc-of-node{width:100%;text-align:left;border:none;background:none;border-radius:9px;transition:.12s;}
+.pc-of-item{display:flex;flex-direction:column;gap:2px;padding:9px 11px;}
+.pc-of-item:not(:disabled):hover,.pc-of-node:not(:disabled):hover{background:var(--surface-2);}
+.pc-of-item-name{font-size:14px;font-weight:600;color:var(--ink);}
+.pc-of-item-path{font-size:11.8px;color:var(--muted);}
+.pc-of-item.added,.pc-of-node.added{opacity:.6;cursor:default;}
+.pc-of-item-added{font-size:11.5px;font-weight:700;color:var(--good);margin-top:1px;}
+.pc-of-empty{font-size:13px;color:var(--muted);padding:8px 6px;text-wrap:pretty;line-height:1.5;}
+.pc-of-loading{font-size:13.5px;color:var(--muted);padding:6px 2px;}
+.pc-of-link{align-self:flex-start;background:none;border:none;color:var(--brand-blue);font-family:inherit;
+  font-size:13px;font-weight:600;padding:6px 8px;text-align:left;}
+.pc-of-link:hover{text-decoration:underline;}
+.pc-of-write{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.pc-of-write .vc-input{flex:1;min-width:200px;}
+.pc-of-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+.pc-of-crumb{background:none;border:none;color:var(--brand-blue);font-family:inherit;font-size:12.5px;font-weight:600;padding:2px 5px;border-radius:6px;}
+.pc-of-crumb.is-current{color:var(--ink);}
+.pc-of-crumb:not(.is-current):hover{background:var(--surface-2);}
+.pc-of-crumb-sep{color:var(--faint);font-size:12px;}
+.pc-of-node{display:flex;align-items:center;gap:11px;padding:10px 11px;}
+.pc-of-node-ico{color:var(--faint);flex:none;width:12px;text-align:center;}
+.pc-of-node-body{flex:1;display:flex;flex-direction:column;gap:1px;}
+.pc-of-node-name{font-size:14px;font-weight:600;color:var(--ink);}
+.pc-of-node-meta{font-size:11.5px;color:var(--muted);}
+.pc-of-node-cta{font-size:13px;font-weight:700;color:var(--brand-blue);flex:none;}
+.pc-of-node.is-leaf .pc-of-node-cta{color:var(--good);}
+
+/* ---------- Dirección estructurada ---------- */
+.pc-dir{display:flex;flex-direction:column;gap:12px;}
+.pc-dir-row{display:flex;gap:10px;flex-wrap:wrap;}
+.pc-dir-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;}
+.pc-dir-field > label{font-size:12px;font-weight:600;color:var(--ink-soft);}
+.pc-dir-via{flex:1.5;min-width:150px;}
+.pc-dir-sm{flex:.8;}
+.pc-dir-full{flex:1 0 100%;}
+.pc-dir-preview{margin:2px 0 0;font-size:13.5px;color:var(--ink-soft);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;}
+.pc-dir-preview strong{color:var(--ink);}
+
+/* ---------- Campo repetible (estudios, certificaciones, idiomas) ---------- */
+.pc-rep{display:flex;flex-direction:column;gap:12px;}
+.pc-rep-item{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  box-shadow:var(--shadow-sm);padding:14px 14px 16px;}
+.pc-rep-del{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--surface);
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--muted);line-height:1;padding:0;}
+.pc-rep-del:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.pc-rep-grid{display:flex;flex-wrap:wrap;gap:10px;padding-right:24px;}
+.pc-rep-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px;}
+.pc-rep-field.wide{flex:1 0 100%;}
+.pc-rep-field > label{font-size:12px;font-weight:600;color:var(--ink-soft);}
+.pc-rep-add{align-self:flex-start;background:var(--surface);
+  border:1px dashed color-mix(in oklab,var(--accent) 45%,var(--line));color:var(--accent);
+  border-radius:10px;padding:9px 15px;font-size:13.5px;font-weight:700;}
+.pc-rep-add:hover{background:color-mix(in oklab,var(--accent) 7%,white);}
+.pc-rep-empty{font-size:12.8px;color:var(--muted);margin:0;}
+.pc-of-exp-name{margin:0 24px 4px 0;font-size:14.5px;font-weight:700;color:var(--ink);}
+.pc-of-exp-hint{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.35;}
+
+/* ---------- Rango de horario disponible (sliders) ---------- */
+.pc-horario{display:flex;gap:22px;flex-wrap:wrap;}
+.pc-hor-field{display:flex;flex-direction:column;gap:9px;flex:1;min-width:230px;}
+.pc-hor-field > label{font-size:12px;font-weight:600;color:var(--ink-soft);}
+.pc-time{display:flex;flex-direction:column;gap:11px;}
+.pc-time-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.pc-time-val{font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+.pc-ampm{position:relative;display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:3px;}
+.pc-ampm button{position:relative;z-index:1;border:none;background:none;font-family:inherit;padding:5px 15px;
+  font-size:13px;font-weight:700;color:var(--muted);border-radius:99px;transition:color .18s;}
+.pc-ampm button.on{color:#fff;}
+.pc-ampm-thumb{position:absolute;top:3px;left:3px;bottom:3px;width:calc(50% - 3px);background:var(--accent);
+  border-radius:99px;transition:transform .18s cubic-bezier(.4,0,.2,1);}
+.pc-ampm.pm .pc-ampm-thumb{transform:translateX(100%);}
+.pc-time-slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
+  background:var(--line);outline:none;padding:0;margin:6px 0;cursor:pointer;}
+.pc-time-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--accent);cursor:pointer;box-shadow:var(--shadow-sm);border:2px solid #fff;}
+.pc-time-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;}
+
+/* ---------- Consentimiento ---------- */
+.pc-consent{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;font-size:13.2px;line-height:1.6;color:var(--ink-soft);
+  max-height:210px;overflow:auto;text-wrap:pretty;}
+.pc-consent strong{color:var(--ink);font-weight:700;}
+
+/* ---------- Bloque compacto de Sí/No (movilidad y licencias) ---------- */
+.pc-toggle-card{display:flex;flex-direction:column;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-sm);}
+.pc-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 15px;border-top:1px solid var(--line-2);}
+.pc-toggle-row:first-child{border-top:none;}
+.pc-toggle-q{font-size:14px;color:var(--ink-soft);font-weight:500;flex:1;line-height:1.4;text-wrap:pretty;}
+.pc-toggle-ans{display:flex;gap:6px;flex:none;}
+.pc-toggle-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;
+  padding:7px 17px;font-size:13.5px;font-weight:600;color:var(--ink-soft);transition:.13s;}
+.pc-toggle-btn:hover{border-color:#d5cabd;}
+.pc-toggle-btn.on.si{background:var(--good);border-color:var(--good);color:#fff;}
+.pc-toggle-btn.on.no{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ---------- Elevator pitch para empresas ---------- */
+.pc-pitch{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 5%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in oklab,var(--accent) 22%,var(--line));border-radius:var(--radius);
+  padding:24px 26px;box-shadow:var(--shadow);margin-bottom:22px;}
+.pc-pitch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.pc-pitch-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.pc-pitch-title{margin:3px 0 0;font-size:19px;letter-spacing:-.015em;}
+.pc-pitch-body{font-family:var(--serif);font-size:16.5px;line-height:1.6;color:var(--ink);margin:0;text-wrap:pretty;}
+.pc-pitch-note{margin:13px 0 0;font-size:12.8px;line-height:1.5;color:var(--bias);
+  background:var(--bias-bg);border:1px solid color-mix(in oklab,var(--bias) 30%,var(--line));
+  border-radius:9px;padding:8px 11px;text-wrap:pretty;}
+.pc-pitch-foot{margin:12px 0 0;font-size:12px;color:var(--muted);text-wrap:pretty;}
+.pc-pitch-edit{font-family:var(--font);font-size:15px;line-height:1.55;min-height:120px;}
+
+/* ---------- Gestor: bandeja de perfiles ---------- */
+.pc-inbox-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+.pc-inbox-h{margin:0;font-size:24px;letter-spacing:-.02em;}
+.pc-inbox-sub{margin:4px 0 0;font-size:14px;color:var(--muted);}
+.pc-inbox-search{max-width:300px;}
+.pc-inbox-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+.pc-inbox-controls-lbl{font-size:13px;font-weight:600;color:var(--ink-soft);}
+.pc-inbox-empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;}
+.pc-inbox-empty p{margin:0;font-size:15px;color:var(--muted);max-width:420px;text-wrap:pretty;}
+.pc-inbox-group{margin-bottom:26px;}
+.pc-inbox-group-h{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:13px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);}
+.pc-inbox-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;
+  background:color-mix(in oklab,var(--accent) 12%,white);color:color-mix(in oklab,var(--accent) 78%,black);
+  font-size:12px;font-weight:700;letter-spacing:0;}
+.pc-inbox-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.pc-inbox-foot{margin:6px 0 0;font-size:12.5px;color:var(--muted);font-style:italic;text-wrap:pretty;}
+
+.pc-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 17px;box-shadow:var(--shadow-sm);transition:.15s;cursor:pointer;}
+.pc-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#dcd3c7;}
+.pc-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;}
+.pc-card-name{font-size:15.5px;letter-spacing:-.01em;color:var(--ink);}
+.pc-card-flag{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--good);background:var(--good-bg);border:1px solid color-mix(in oklab,var(--good) 30%,var(--line));
+  border-radius:99px;padding:2px 8px;white-space:nowrap;}
+.pc-card-oficio{font-size:13px;font-weight:600;color:var(--accent);text-wrap:pretty;}
+.pc-card-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.pc-card-pitch{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.pc-card-go{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;margin-top:2px;}
+.pc-perfil-meta{font-size:12.5px;color:var(--muted);}
+
+/* ---------- Wizard ---------- */
+.vc-wizard{max-width:1040px;margin:0 auto;padding:26px 26px 80px;display:grid;
+  grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+.vc-wz-rail{display:flex;flex-direction:column;gap:3px;position:sticky;top:90px;}
+.vc-wz-step{display:flex;align-items:center;gap:11px;background:none;border:none;
+  padding:10px 11px;border-radius:10px;text-align:left;transition:.14s;color:var(--muted);}
+.vc-wz-step:hover{background:var(--surface-2);}
+.vc-wz-step.on{background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);}
+.vc-wz-step.done{color:var(--ink-soft);}
+.vc-wz-num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-size:12px;font-weight:700;background:var(--line-2);color:var(--muted);flex:none;}
+.vc-wz-step.on .vc-wz-num{background:var(--accent);color:#fff;}
+.vc-wz-step.done .vc-wz-num{background:color-mix(in oklab,var(--accent) 18%,white);color:var(--accent);}
+.vc-wz-label{font-size:13.5px;font-weight:600;}
+.vc-wz-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:0 0 26px;box-shadow:var(--shadow);overflow:hidden;}
+.vc-wz-head{padding:24px 30px 4px;}
+.vc-wz-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.vc-wz-head h2{margin:8px 0 4px;font-size:23px;letter-spacing:-.02em;}
+.vc-wz-head p{margin:0;color:var(--muted);font-size:14.5px;text-wrap:pretty;}
+.vc-wz-fields{padding:18px 30px 4px;display:flex;flex-direction:column;gap:20px;}
+.vc-wz-nav{display:flex;justify-content:space-between;padding:22px 30px 0;margin-top:8px;border-top:1px solid var(--line-2);}
+
+/* ---------- Perfil doc (salida) ---------- */
+.vc-doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:38px 40px;box-shadow:var(--shadow);}
+.vc-doc-head{border-bottom:1px solid var(--line-2);padding-bottom:18px;margin-bottom:22px;}
+.vc-doc-company{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;}
+.vc-doc-title{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.025em;}
+.vc-doc-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
+.vc-chip{font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:99px;padding:4px 11px;}
+.vc-doc-empty{color:var(--faint);font-size:14.5px;font-style:italic;}
+.vc-doc-body{display:flex;flex-direction:column;gap:22px;}
+.vc-doc-section h2{margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.vc-doc-section p,.vc-doc-section li{font-size:15px;line-height:1.62;color:var(--ink-soft);margin:0;}
+.vc-doc-section ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;}
+.vc-result-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+.vc-result-bar h2{margin:0;font-size:20px;letter-spacing:-.02em;}
+.vc-result-actions{display:flex;gap:8px;}
+
+/* ---------- Landing ---------- */
+.vc-landing{min-height:100%;display:grid;place-items:center;padding:48px 24px;}
+.vc-landing-inner{max-width:760px;width:100%;text-align:center;}
+.vc-landing-mark{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  color:#fff;font-size:28px;margin:0 auto 22px;box-shadow:var(--shadow);}
+.vc-landing-inner h1{font-size:40px;letter-spacing:-.03em;margin:0 0 12px;}
+.vc-landing-sub{font-size:16.5px;line-height:1.55;color:var(--ink-soft);max-width:520px;
+  margin:0 auto 40px;text-wrap:pretty;}
+.vc-landing-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left;}
+.vc-role-card{display:flex;flex-direction:column;align-items:flex-start;gap:11px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;box-shadow:var(--shadow-sm);transition:.16s;text-align:left;}
+button.vc-role-card{cursor:pointer;}
+.vc-role-card:not(:disabled):hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#dcd3c7;}
+.vc-role-card:disabled{opacity:.6;cursor:not-allowed;}
+.vc-role-ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;}
+.vc-role-card strong{font-size:18px;letter-spacing:-.01em;}
+.vc-role-card p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);text-wrap:pretty;flex:1;}
+.vc-role-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;margin-top:4px;}
+.vc-role-soon{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;}
+
+/* ---------- Confirmación ---------- */
+.vc-sent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:34px 32px;text-align:center;margin-bottom:28px;}
+.vc-sent-ico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;
+  background:var(--good-bg);color:var(--good);}
+.vc-sent-card h2{margin:0 0 8px;font-size:24px;letter-spacing:-.02em;}
+.vc-sent-lead{margin:0 auto 22px;max-width:460px;font-size:15px;line-height:1.55;color:var(--ink-soft);text-wrap:pretty;}
+.vc-sent-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+@media (max-width:900px){
+  .vc-wizard{grid-template-columns:1fr;}
+  .vc-wz-rail{flex-direction:row;overflow:auto;position:static;}
+  .vc-wz-label{display:none;}
+}
+@media(max-width:640px){
+  .vc-landing-cards{grid-template-columns:1fr;}.vc-landing-inner h1{font-size:32px;}
+  .pc-toggle-row{flex-direction:column;align-items:flex-start;gap:9px;}
+  .pc-toggle-ans{width:100%;}.pc-toggle-btn{flex:1;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<!-- Datos de departamentos y municipios de Colombia (define window.COLOMBIA) -->
+<script src="colombia-geo.js"></script>
+
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+
+/* ============================================================
+   CATÁLOGOS
+   ============================================================ */
+const LOCALIDADES = [
+  "Usaquén","Chapinero","Santa Fe","San Cristóbal","Usme","Tunjuelito","Bosa",
+  "Kennedy","Fontibón","Engativá","Suba","Barrios Unidos","Teusaquillo",
+  "Los Mártires","Antonio Nariño","Puente Aranda","La Candelaria",
+  "Rafael Uribe Uribe","Ciudad Bolívar","Sumapaz",
+];
+const TIPO_DISCAPACIDAD = ["Física / motora","Visual","Auditiva","Cognitiva","Psicosocial","Múltiple"];
+
+const POLITICA_DATOS =
+  "Con el registro de la información, autorizo libre, expresa e inequívocamente a la SECRETARÍA "+
+  "DISTRITAL DE DESARROLLO ECONÓMICO – SDDE, para que realice la recolección y tratamiento de mis "+
+  "datos personales suministrados de manera veraz y completa, los cuales serán tratados con las "+
+  "finalidades establecidas en la política de tratamiento y protección de datos personales adoptada "+
+  "por la entidad. Tenga en cuenta que la SDDE puede compartir los datos públicos y de contacto con "+
+  "terceros aliados de las estrategias institucionales. Manifiesto que he leído y conozco la Política "+
+  "de Tratamiento y Protección de Datos Personales.";
+
+/* ============================================================
+   GRUPOS (pasos del wizard) y CLUSTERS (bloques compactos)
+   ============================================================ */
+const GROUPS = [
+  { id:"inicio",         n:"01", title:"Autorización",  intro:"Antes de empezar necesitamos su autorización para tratar sus datos, y saber cómo llegó a nosotros." },
+  { id:"identificacion", n:"02", title:"Identificación", intro:"Sus datos de identidad, tal como aparecen en su documento." },
+  { id:"origen",         n:"03", title:"Nacimiento y residencia", intro:"¿Dónde nació y dónde vive actualmente?" },
+  { id:"contacto",       n:"04", title:"Contacto",      intro:"¿Cómo lo contactamos cuando tengamos una vacante que le sirva?" },
+  { id:"poblacional",    n:"05", title:"Enfoque poblacional", intro:"Esta información es voluntaria. Nos ayuda a acompañarlo mejor y a aplicar los beneficios a los que tenga derecho." },
+  { id:"busqueda",       n:"06", title:"Qué busca",     intro:"El oficio que busca y en qué condiciones le gustaría trabajar." },
+  { id:"formacion",      n:"07", title:"Formación",     intro:"¿Qué ha estudiado o qué cursos ha hecho? No importa si fue hace tiempo o por su cuenta." },
+  { id:"experiencia",    n:"08", title:"Experiencia",   intro:"¿Qué sabe hacer y dónde ha trabajado? Cuente también lo aprendido en la práctica." },
+  { id:"saberes",        n:"09", title:"Sus saberes",   intro:"Cuéntenos con sus palabras qué sabe, qué hace bien y cómo trabaja. No hay respuestas correctas ni incorrectas." },
+];
+const CLUSTERS = {};
+
+/* ============================================================
+   ESQUEMA DE CAMPOS
+   ============================================================ */
+const SCHEMA = [
+  /* 1 · Autorización -------------------------------------------------- */
+  { id:"consent", group:"inicio", type:"consent", label:"Tratamiento de datos", required:true,
+    policy:POLITICA_DATOS,
+    explain:"Necesitamos su autorización para poder registrar y usar sus datos." },
+  { id:"canalEnterado", group:"inicio", type:"multi", label:"¿A través de qué canales se enteró de la Agencia Distrital de Empleo?", required:true,
+    options:["Facebook","Instagram","X (antes Twitter)","WhatsApp","TikTok","Página web","Amigo o familiar","Medios de comunicación (radio, prensa, TV)","Ferias o eventos de empleo","Otra"],
+    explain:"Puede marcar varios." },
+  { id:"canalOtro", group:"inicio", type:"text", label:"¿Cuál otro canal?", required:true,
+    when:(d)=>Array.isArray(d.canalEnterado)&&d.canalEnterado.includes("Otra") },
+
+  /* 2 · Identificación ------------------------------------------------ */
+  { id:"nombre", group:"identificacion", type:"text", label:"Nombre completo", required:true,
+    explain:"Escríbalo tal como aparece en su documento de identidad." },
+  { id:"tipoDoc", group:"identificacion", type:"select", label:"Tipo de documento",
+    options:["Cédula de ciudadanía","Tarjeta de identidad","Cédula de extranjería","Permiso Especial de Permanencia","Permiso por Protección Temporal (PPT)","Pasaporte"],
+    explain:"Elija el documento con el que se identifica en Colombia." },
+  { id:"numDoc", group:"identificacion", type:"text", label:"Número de documento", required:true,
+    explain:"Escríbalo sin puntos ni espacios.",
+    validate:(v)=>(/^\d{5,}$/.test(v.replace(/\D/g,"")) ? null : "Ingrese solo números (mínimo 5 dígitos).") },
+  { id:"fechaExpedicion", group:"identificacion", type:"date", label:"Fecha de expedición del documento",
+    explain:"La fecha en que le expidieron el documento (aparece impresa en el mismo documento)." },
+  { id:"fechaNacimiento", group:"identificacion", type:"date", label:"Fecha de nacimiento",
+    explain:"Nos ayuda a saber su edad para las vacantes con requisitos de ley." },
+  { id:"sexo", group:"identificacion", type:"select", label:"¿Cuál es su sexo?",
+    options:["Hombre","Mujer","Intersexual"] },
+  { id:"estadoCivil", group:"identificacion", type:"select", label:"¿Cuál es su estado civil?",
+    options:["Soltero(a)","Casado(a)","Unión libre / marital de hecho","Separado(a)","Divorciado(a)","Viudo(a)"] },
+  { id:"actividadPrincipal", group:"identificacion", type:"select", label:"Actualmente, ¿a qué actividad se dedica principalmente?",
+    options:["Estudio únicamente","Trabajo con contrato formal (laboral o de prestación de servicios)","Trabajo de manera informal (sin contrato, ventas, oficios, rebusque, etc.)","Estudio y trabajo al mismo tiempo","No estudio ni trabajo actualmente","Otra"] },
+  { id:"actividadOtra", group:"identificacion", type:"text", label:"¿Cuál otra actividad?", required:true,
+    when:(d)=>d.actividadPrincipal==="Otra" },
+
+  /* 3 · Nacimiento y residencia -------------------------------------- */
+  { id:"deptoNacimiento", group:"origen", type:"autocomplete", source:"departamentos",
+    label:"¿En qué departamento nació?", placeholder:"Escriba para buscar…",
+    explain:"Empiece a escribir y elija de la lista." },
+  { id:"ciudadNacimiento", group:"origen", type:"autocomplete", source:"municipios", dependsOn:"deptoNacimiento",
+    label:"¿En qué ciudad o municipio nació?", placeholder:"Escriba para buscar…" },
+  { id:"deptoResidencia", group:"origen", type:"autocomplete", source:"departamentos", required:true,
+    label:"¿En qué departamento reside?", placeholder:"Escriba para buscar…" },
+  { id:"ciudadResidencia", group:"origen", type:"autocomplete", source:"municipios", dependsOn:"deptoResidencia", required:true,
+    label:"¿En qué ciudad o municipio reside?", placeholder:"Escriba para buscar…" },
+  { id:"localidad", group:"origen", type:"dropdown", label:"Localidad donde vive",
+    options:LOCALIDADES, placeholder:"Seleccione su localidad…",
+    when:(d)=>d.ciudadResidencia==="Bogotá, D.C.",
+    explain:"Así le damos prioridad a las vacantes cerca de usted." },
+  { id:"direccion", group:"origen", type:"direccion", label:"Dirección de residencia",
+    explain:"Escriba su dirección por partes." },
+  { id:"tipoZona", group:"origen", type:"select", label:"¿En qué tipo de zona reside actualmente?", required:true,
+    options:["Urbano","Rural"] },
+  { id:"tipoVivienda", group:"origen", type:"select", label:"¿En qué tipo de vivienda reside actualmente?", required:true,
+    options:["Propia","En arriendo","Familiar","Otra"] },
+  { id:"viviendaOtra", group:"origen", type:"text", label:"¿Cuál otro tipo de vivienda?", required:true,
+    when:(d)=>d.tipoVivienda==="Otra" },
+
+  /* 4 · Contacto ------------------------------------------------------ */
+  { id:"telefono", group:"contacto", type:"tel", label:"Celular", required:true,
+    explain:"Un celular donde lo ubiquemos fácilmente.",
+    validate:(v)=>(/^\d{10}$/.test(v.replace(/\D/g,""))?null:"El celular debe tener 10 dígitos.") },
+  { id:"correo", group:"contacto", type:"email", label:"Correo electrónico",
+    explain:"Si lo tiene, le escribimos por ahí. Si no usa correo, puede dejarlo en blanco.",
+    validate:(v)=>(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?null:"El correo no parece válido.") },
+  { id:"medioPreferido", group:"contacto", type:"select", label:"¿Cómo prefiere que lo contactemos?",
+    options:["Llamada","WhatsApp","Mensaje de texto","Correo electrónico"],
+    explain:"Elija el medio más cómodo para usted." },
+ 
+
+  /* 5 · Enfoque poblacional ------------------------------------------ */
+  { id:"cultura", group:"poblacional", type:"select", required:true,
+    label:"De acuerdo con su cultura, pueblo o rasgos físicos, ¿se reconoce como…?",
+    options:["Indígena","Afrocolombiano, Negro, Raizal o Palenquero","Gitano o Rrom","Ninguno"] },
+  { id:"identidadGenero", group:"poblacional", type:"select", label:"¿Se reconoce en su identidad de género como…?",
+    options:["Hombre","Mujer","Persona transgénero","No binario","Otro","Prefiero no responder"] },
+  { id:"orientacionSexual", group:"poblacional", type:"select", label:"¿Se reconoce en su orientación sexual como…?",
+    options:["Heterosexual","Homosexual (gay o lesbiana)","Bisexual","Pansexual","Asexual","Otra","Prefiero no responder"] },
+  { id:"certificadoPoblacional", group:"poblacional", type:"yesno", required:true,
+    label:"¿Dispone de un certificado poblacional?",
+    explain:"Es un documento que certifica su pertenencia a un grupo poblacional (por ejemplo, víctima del conflicto, discapacidad, etc.)." },
+  { id:"gruposPoblacionales", group:"poblacional", type:"multi", required:true,
+    label:"¿Se reconoce como parte de alguno de estos grupos poblacionales?",
+    options:[
+      "Jefe/a o cabeza de hogar","Campesino/a","Reciclador/a de oficio en reconversión laboral",
+      "Vendedor/a informal","Persona con discapacidad","LGBTI","Migrante",
+      "Persona que realiza trabajo de cuidado no remunerado","Pospenado/a y posegresado/a",
+      "Persona en reincorporación, reintegración o desmovilización","Víctima del conflicto armado",
+      "Víctima de trata de personas","Víctima de violencia de género",
+      "Joven de 18 años en protección del ICBF (actual o pasada)","Habitante de calle",
+      "Persona con actividades sexuales pagas","Otro","Ninguno"],
+    explain:"Puede marcar varios o “Ninguno”." },
+  { id:"grupoOtro", group:"poblacional", type:"text", label:"¿Cuál otro grupo poblacional?", required:true,
+    when:(d)=>Array.isArray(d.gruposPoblacionales)&&d.gruposPoblacionales.includes("Otro") },
+  { id:"tipoDiscapacidad", group:"poblacional", type:"multi", label:"Tipo de discapacidad",
+    options:TIPO_DISCAPACIDAD,
+    when:(d)=>Array.isArray(d.gruposPoblacionales)&&d.gruposPoblacionales.includes("Persona con discapacidad"),
+    explain:"Nos ayuda a buscar vacantes con entornos y apoyos adecuados. Puede elegir varias." },
+ 
+  /* 6 · Qué busca ----------------------------------------------------- */
+  { id:"oficios", group:"busqueda", type:"oficios", label:"Oficio en el que busca trabajar", required:true,
+    explain:"Busque el oficio y agréguelo; puede agregar hasta 5." },
+  { id:"disponibilidad", group:"busqueda", type:"select", label:"Si le sale un trabajo, ¿cuándo podría empezar?",
+    options:["De inmediato","En 15 días","En un mes","En tres meses"] },
+  { id:"puedeDesplazarse", group:"busqueda", type:"yesno", label:"¿Está dispuesto a desplazarse fuera de Cundinamarca para su nuevo trabajo?",
+    explain:"Nos ayuda a saber qué tan lejos podemos buscarle vacantes." },
+  /* 7 · Formación ----------------------------------------------------- */
+  { id:"estudios", group:"formacion", type:"repeater", required:true,
+    label:"Estudios", itemLabel:"estudio",
+    fields:[
+      {k:"nivel", label:"Nivel de estudios", type:"select",
+        options:["Preescolar","Básica Primaria (1-5)","Básica Secundaria (6-9)","Media (10-11)","Técnico","Tecnológico","Universitario","Especialización","Maestría","Doctorado","Ninguno"]},
+      {k:"titulo", label:"Título (tal como aparece en el diploma)", type:"text", wide:true,
+        placeholder:"Escríbalo igual al diploma. Ej.: Técnico Laboral en Asistencia Administrativa"},
+      {k:"institucion", label:"Institución o entidad que lo expidió", type:"text", wide:true,
+        placeholder:"Ej.: SENA · Universidad Nacional · Colegio Distrital…"},
+    ],
+    explain:"Agregue cada estudio que haya realizado. Escriba el título tal como aparece en el diploma de la entidad que lo expidió." },
+  { id:"certificaciones", group:"formacion", type:"repeater",
+    label:"Otras certificaciones o cursos", itemLabel:"certificación",
+    fields:[
+      {k:"nombre", label:"Nombre del curso o certificación", type:"text", wide:true,
+        placeholder:"Ej.: Manipulación de alimentos · Trabajo en alturas · Excel básico"},
+      {k:"entidad", label:"Entidad que lo expidió", type:"text", wide:true,
+        placeholder:"Ej.: SENA · Cámara de Comercio…"},
+    ],
+    explain:"Cursos, diplomados u otras certificaciones" },
+  { id:"idiomas", group:"formacion", type:"repeater",
+    label:"Idiomas", itemLabel:"idioma",
+    fields:[
+      {k:"idioma", label:"Idioma", type:"text", placeholder:"Ej.: Inglés"},
+      {k:"nivel", label:"Nivel", type:"select", options:["Básico","Intermedio","Avanzado","Nativo"]},
+      {k:"certificacion", label:"Certificación (si tiene)", type:"text", wide:true,
+        placeholder:"Ej.: TOEFL 95 · IELTS 7.0 · MET B2 · ninguna"},
+    ],
+    explain:"¿Qué idiomas maneja? Para cada uno indique su nivel y, si tiene, la certificación." },
+
+  /* Licencia de conducción (parte de Formación) --------------------- */
+  { id:"tieneLicencia", group:"formacion", type:"yesno", required:true,
+    label:"¿Tiene licencia de conducción vigente?" },
+  { id:"categoriasLicencia", group:"formacion", type:"multi", required:true,
+    label:"¿Qué categorías tiene?",
+    when:(d)=>d.tieneLicencia==="Sí",
+    explain:"Marque todas las categorías que aparecen vigentes en su licencia.",
+    options:[
+      "A1 — Motos hasta 125 c.c.",
+      "A2 — Motos de más de 125 c.c.",
+      "B1 — Particular: autos, camperos, camionetas y microbuses",
+      "B2 — Particular: camiones, busetas y buses",
+      "B3 — Particular: articulados y tractocamiones",
+      "C1 — Público: autos, taxis, colectivos y microbuses",
+      "C2 — Público: camiones, busetas y buses",
+      "C3 — Público: articulados, mulas y tractomulas",
+    ] },
+
+  /* 8 · Experiencia --------------------------------------------------- */
+  { id:"tieneExperiencia", group:"experiencia", type:"yesno", label:"¿Tiene experiencia laboral?",
+    explain:"Cuenta cualquier trabajo: formal, informal, familiar o por días." },
+
+  /* Igual que type:"oficios" (buscar y agregar, máx. 5), pero cada oficio guarda
+     si la experiencia fue formal o informal, cuántos meses y en qué empresa/lugar.
+     Valor: [{ c,n,gg,niv (o libre:true,n), tipo:"Formal"|"Informal", meses:"", empresa:"" }, ...] */
+  { id:"oficiosExperiencia", group:"experiencia", type:"oficiosExperiencia",
+    label:"¿En qué oficios tiene experiencia?", required:true, max:5,
+    when:(d)=>d.tieneExperiencia==="Sí",
+    explain:"Busque el oficio y agréguelo; puede agregar hasta 5. Para cada uno indique si fue formal o informal, cuántos meses y en qué empresa o lugar." },
+
+
+
+
+  /* 9 · Movilidad ---------------------------------------------------- */
+   /* { id:"vehiculoPropio", group:"movilidad", type:"yesno", required:true,
+    label:"¿Dispone de un vehículo propio para el desempeño laboral?" },
+
+
+  /* 10 · Preferencias ------------------------------------------------- */
+  { id:"tipoContrato", group:"busqueda", type:"multi", label:"Tipos de contrato que le interesan",
+    options:["Término fijo","Término indefinido","Obra o labor","Prestación de servicios","Contrato de aprendizaje","Cualquiera"],
+    explain:"Puede elegir varios. Si le sirve cualquiera, márquelo." },
+  { id:"horario", group:"busqueda", type:"horario", label:"¿En qué horario está disponible?",
+    explain:"Indique el rango de horas en el que puede trabajar." },
+  { id:"dias", group:"busqueda", type:"multi", label:"¿Qué días puede trabajar?",
+    options:["Lunes a viernes","Sábados","Domingos","Días festivos"],
+    explain:"Marque todos los que le sirvan." },
+  { id:"tipoJornada", group:"busqueda", type:"multi", label:"¿Qué tipo de jornada busca?",
+    options:["Tiempo completo","Medio tiempo","Por horas","Por turnos"] },
+  { id:"modalidad", group:"busqueda", type:"select", label:"¿Cómo prefiere trabajar?",
+    options:["Presencial","Remoto","Híbrido","Cualquiera"],
+    explain:"Presencial es ir a un lugar; remoto es desde la casa; híbrido combina ambos." },
+  { id:"salarioEsperado", group:"busqueda", type:"select",
+    label:"¿Cuál es su aspiración salarial mensual en salarios mínimos mensuales legales vigentes (SMMLV)?",
+    options:["1 SMMLV","Entre 1 y 2 SMMLV","Entre 2 y 3 SMMLV","Entre 3 y 4 SMMLV","Entre 4 y 5 SMMLV", "Entre 5 y 6 SMMLV", "Más de 6 SMMLV"],
+    explain:"El SMMLV (Salario Mínimo Mensual Legal Vigente) es el salario mínimo establecido por ley en Colombia. Para 2026, corresponde a $1.750.905 COP. Seleccione el rango que más se aproxime al salario que espera recibir." },
+
+  /* 11 · Sus saberes (preguntas abiertas) ---------------------------- */
+  { id:"saberConocer", group:"saberes", type:"textarea",
+    label:"Saber conocer",
+    explain:"¿Cuáles son los conocimientos más importantes que tiene relacionados con el trabajo que busca?",
+    placeholder:"Ej.: Sé de manejo de inventarios y facturación; hice un curso de servicio al cliente en el SENA…" },
+  { id:"saberHacer", group:"saberes", type:"textarea",
+    label:"Saber hacer",
+    explain:"Cuéntenos una tarea o actividad concreta que sepa hacer bien.",
+    placeholder:"Ej.: Sé organizar una bodega de principio a fin: recibir mercancía, clasificarla y despachar pedidos…" },
+  { id:"saberSer", group:"saberes", type:"textarea",
+    label:"Saber ser",
+    explain:"¿Cómo describiría su manera de trabajar?",
+    placeholder:"Ej.: Soy responsable y puntual; me gusta terminar lo que empiezo y preguntar cuando tengo dudas…" },
+  { id:"saberConvivir", group:"saberes", type:"textarea",
+    label:"Saber convivir",
+    explain:"¿Cómo se relaciona con las personas con quienes trabaja o ha trabajado?",
+    placeholder:"Ej.: Me llevo bien con mis compañeros, escucho y ayudo cuando alguien lo necesita…" },
+];
+
+/* ============================================================
+   EJEMPLO realista ("Cargar ejemplo")
+   ============================================================ */
+const EJEMPLO = {
+  consent:"Sí",
+  canalEnterado:["Página web","Amigo o familiar"],
+  nombre:"Laura Ximena Peña Rojas",
+  tipoDoc:"Cédula de ciudadanía",
+  numDoc:"1012345678",
+  fechaExpedicion:"2016-05-10",
+  fechaNacimiento:"1998-04-12",
+  sexo:"Mujer",
+  estadoCivil:"Soltero(a)",
+  deptoNacimiento:"Cundinamarca",
+  ciudadNacimiento:"Fusagasugá",
+  deptoResidencia:"Bogotá, D.C.",
+  ciudadResidencia:"Bogotá, D.C.",
+  localidad:"Kennedy",
+  direccion:{via:"Calle",numero:"38",compVia:"Sur",numeroComp:"72-15",adicional:"Torre 3, Apto 402"},
+  tipoZona:"Urbano",
+  tipoVivienda:"Familiar",
+  telefono:"3125554433",
+  correo:"laura.pena@gmail.com",
+  medioPreferido:"WhatsApp",
+  cultura:"Ninguno",
+  identidadGenero:"Mujer",
+  orientacionSexual:"Heterosexual",
+  certificadoPoblacional:"No",
+  gruposPoblacionales:["Jefe/a o cabeza de hogar"],
+  oficios:[{c:"41101",n:"Oficinistas generales"},{c:"42260",n:"Recepcionistas generales"}],
+  resumen:"Soy una persona organizada, responsable y con buena actitud de servicio. Me gusta el trabajo en equipo y aprendo rápido. Busco un empleo estable donde pueda crecer.",
+  actividadPrincipal:"Trabajo de manera informal (sin contrato, ventas, oficios, rebusque, etc.)",
+  disponibilidad:"De inmediato",
+  estudios:[
+    {nivel:"Media (10-11)",titulo:"Bachiller Académico",institucion:"Colegio Distrital San José"},
+    {nivel:"Técnico",titulo:"Técnica Laboral en Asistencia Administrativa",institucion:"SENA"},
+  ],
+  certificaciones:[
+    {nombre:"Curso de Excel básico",entidad:"SENA"},
+    {nombre:"Servicio al cliente",entidad:"Cámara de Comercio de Bogotá"},
+  ],
+  idiomas:[
+    {idioma:"Español",nivel:"Nativo",certificacion:""},
+    {idioma:"Inglés",nivel:"Intermedio",certificacion:"TOEFL 78"},
+  ],
+  tieneExperiencia:"Sí",
+  aniosExperiencia:"3",
+  experiencia:"Trabajé 2 años como auxiliar en una oficina archivando documentos, atendiendo el teléfono y organizando la agenda. Antes atendí una papelería manejando la caja y el inventario.",
+  habilidades:"Atención al cliente, manejo de Excel y Word, archivo, manejo de caja, redacción de correos.",
+  herramientas:"Excel, Word, correo electrónico, caja registradora.",
+  tieneLicencia:"Sí",
+  categoriasLicencia:["A2 — Motos de más de 125 c.c.","B1 — Particular: autos, camperos, camionetas y microbuses"],
+  puedeDesplazarse:"Sí",
+  tipoContrato:["Término fijo","Término indefinido","Cualquiera"],
+  horario:{desde:"08:00",hasta:"17:00"},
+  dias:["Lunes a viernes","Sábados"],
+  tipoJornada:["Tiempo completo","Medio tiempo"],
+  modalidad:"Presencial",
+  salarioEsperado:"Entre 1 y 2 SMMLV",
+  productosFinancieros:["Billetera digital (Nequi, Daviplata, etc.)","Cuenta bancaria (débito)"],
+  saberConocer:"Sé de manejo de inventarios, facturación y atención al cliente. Hice un curso de servicio al cliente y otro de Excel básico en el SENA.",
+  saberHacer:"Sé organizar una bodega de principio a fin: recibir la mercancía, revisarla contra la remisión, clasificarla y despachar los pedidos a tiempo.",
+  saberSer:"Soy responsable y puntual. Me gusta terminar lo que empiezo y pregunto cuando tengo dudas en lugar de quedarme callada.",
+  saberConvivir:"Me llevo bien con mis compañeros, escucho antes de opinar y ayudo cuando alguien está atrasado con su trabajo.",
+};
+
+/* ============================================================
+   SEMILLA de perfiles para la bandeja del gestor ("Cargar ejemplos")
+   Varios recepcionistas para demostrar la agrupación por oficio.
+   ============================================================ */
+const SEMILLA_PERFILES = [
+  {
+    nombre:"Andrés Felipe Gómez Ruiz", numDoc:"1012456789", fechaNacimiento:"1996-08-21",
+    sexo:"Hombre", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Suba",
+    oficios:[{n:"Recepcionistas generales"}],
+    estudios:[
+      {nivel:"Media (10-11)",titulo:"Bachiller Académico",institucion:"Colegio Nacional Nicolás Esguerra"},
+      {nivel:"Técnico",titulo:"Técnico en Servicios Hoteleros",institucion:"SENA"},
+    ],
+    idiomas:[{idioma:"Inglés",nivel:"Básico",certificacion:""}],
+    tieneExperiencia:"Sí",
+    oficiosExperiencia:[{n:"Recepcionistas generales",tipo:"Formal",meses:"24",empresa:"Hotel Casa Bogotá"}],
+    saberSer:"Soy puntual y responsable; me gusta dar una buena atención desde el primer saludo.",
+    saberConvivir:"Trabajo bien en equipo y mantengo la calma cuando hay mucha gente esperando.",
+    disponibilidad:"En una semana", tipoContrato:["Término fijo","Cualquiera"], tipoJornada:["Tiempo completo"], modalidad:"Presencial",
+    telefono:"3101234567", correo:"andres.gomez@gmail.com", medioPreferido:"WhatsApp",
+  },
+  {
+    nombre:"María Fernanda López Cruz", numDoc:"1023567890", fechaNacimiento:"1999-02-10",
+    sexo:"Mujer", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Kennedy",
+    oficios:[{n:"Recepcionistas generales"},{n:"Oficinistas generales"}],
+    estudios:[{nivel:"Técnico",titulo:"Técnica Laboral en Asistencia Administrativa",institucion:"SENA"}],
+    certificaciones:[{nombre:"Atención al cliente",entidad:"SENA"}],
+    tieneExperiencia:"Sí", aniosExperiencia:"1",
+    saberHacer:"Sé manejar agenda, contestar llamadas y organizar documentos.",
+    saberSer:"Soy organizada y aprendo rápido lo que me explican.",
+    disponibilidad:"De inmediato", tipoJornada:["Tiempo completo","Medio tiempo"], modalidad:"Presencial",
+    telefono:"3159876543", correo:"mafe.lopez@gmail.com", medioPreferido:"Llamada",
+  },
+  {
+    nombre:"Paola Andrea Suárez Niño", numDoc:"1067901234", fechaNacimiento:"1997-09-14",
+    sexo:"Mujer", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Chapinero",
+    oficios:[{n:"Recepcionistas generales"}],
+    estudios:[{nivel:"Técnico",titulo:"Técnica en Asistencia Administrativa",institucion:"Politécnico Grancolombiano"}],
+    idiomas:[{idioma:"Inglés",nivel:"Intermedio",certificacion:""}],
+    tieneExperiencia:"Sí", aniosExperiencia:"2",
+    saberSer:"Soy amable, organizada y proactiva; me gusta que todo quede en orden.",
+    saberConvivir:"Escucho y colaboro con mis compañeros para sacar el trabajo adelante.",
+    disponibilidad:"De inmediato", tipoJornada:["Tiempo completo"], modalidad:"Híbrido",
+    telefono:"3183334455", correo:"paola.suarez@gmail.com", medioPreferido:"Correo electrónico",
+  },
+  {
+    nombre:"Carlos Andrés Ramírez Peña", numDoc:"1034678901", fechaNacimiento:"2001-11-05",
+    sexo:"Hombre", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Bosa",
+    oficios:[{n:"Meseros"}],
+    estudios:[{nivel:"Media (10-11)",titulo:"Bachiller Académico",institucion:"Colegio Distrital de Bosa"}],
+    certificaciones:[{nombre:"Manipulación de alimentos",entidad:"Secretaría de Salud"}],
+    tieneExperiencia:"Sí",
+    oficiosExperiencia:[{n:"Meseros",tipo:"Informal",meses:"10",empresa:"Restaurante familiar"}],
+    saberSer:"Soy activo, rápido y me gusta que el cliente quede contento.",
+    saberConvivir:"Me llevo bien con los compañeros de cocina y ayudo cuando hay afán.",
+    disponibilidad:"De inmediato", tipoJornada:["Por turnos","Tiempo completo"], modalidad:"Presencial",
+    telefono:"3204567890", correo:"", medioPreferido:"WhatsApp",
+  },
+  {
+    nombre:"Diana Marcela Torres Vega", numDoc:"1045789012", fechaNacimiento:"1993-06-18",
+    sexo:"Mujer", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Engativá",
+    oficios:[{n:"Vendedores de tiendas y almacenes"}],
+    estudios:[{nivel:"Media (10-11)",titulo:"Bachiller Académico",institucion:"Colegio Distrital Engativá"}],
+    tieneExperiencia:"Sí", aniosExperiencia:"4",
+    saberHacer:"Sé atender clientes, manejar caja y organizar la exhibición del almacén.",
+    saberSer:"Soy responsable, honesta y comprometida con las metas de ventas.",
+    disponibilidad:"En 15 días", tipoJornada:["Tiempo completo"], modalidad:"Presencial",
+    telefono:"3012345678", correo:"diana.torres@gmail.com", medioPreferido:"WhatsApp",
+  },
+  {
+    nombre:"José Luis Martínez Ortiz", numDoc:"1056890123", fechaNacimiento:"1988-03-27",
+    sexo:"Hombre", deptoResidencia:"Bogotá, D.C.", ciudadResidencia:"Bogotá, D.C.", localidad:"Fontibón",
+    oficios:[{n:"Conductores de camiones y camionetas"}],
+    estudios:[{nivel:"Media (10-11)",titulo:"Bachiller Académico",institucion:"Colegio Distrital Fontibón"}],
+    tieneExperiencia:"Sí",
+    oficiosExperiencia:[{n:"Conductores de camiones y camionetas",tipo:"Formal",meses:"60",empresa:"Transportes La Sabana"}],
+    saberSer:"Soy cuidadoso, puntual y cumplo con los tiempos de entrega.",
+    tieneLicencia:"Sí", categoriasLicencia:["C2 — Público: camiones, busetas y buses"],
+    disponibilidad:"En un mes", tipoJornada:["Tiempo completo"], modalidad:"Presencial", puedeDesplazarse:"Sí",
+    telefono:"3167654321", correo:"jl.martinez@gmail.com", medioPreferido:"Llamada",
+  },
+];
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function hasVal(v){
+  if(Array.isArray(v)) return v.length>0;
+  return v!==undefined && v!==null && String(v).trim()!=="";
+}
+function isVisible(field,data){ return field.when ? !!field.when(data) : true; }
+function currency(v){
+  const n = Number(String(v||"").replace(/\D/g,""));
+  if(!n) return "";
+  return "$ " + n.toLocaleString("es-CO");
+}
+function tidy(s){ return (s||"").trim().replace(/\s+/g," "); }
+function norm(s){ return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim(); }
+function checkMissing(data){
+  const out=[];
+  for(const f of SCHEMA){
+    if(!f.required) continue;
+    if(!isVisible(f,data)) continue;
+    if(!hasVal(data[f.id])) out.push({ id:f.id, label:f.label, group:f.group });
+  }
+  return out;
+}
+function edad(fecha){
+  if(!fecha) return null;
+  const b=new Date(fecha+"T00:00:00"); if(isNaN(b)) return null;
+  const t=new Date(); let a=t.getFullYear()-b.getFullYear();
+  const m=t.getMonth()-b.getMonth();
+  if(m<0||(m===0&&t.getDate()<b.getDate())) a--;
+  return a>=0&&a<120 ? a : null;
+}
+const NIVEL_ORDER = ["Preescolar","Básica Primaria (1-5)","Básica Secundaria (6-9)","Media (10-11)","Técnico","Tecnológico","Universitario","Especialización","Maestría","Doctorado"];
+function nivelMax(estudios){
+  let best=-1,name=null;
+  for(const e of (estudios||[])){ const i=NIVEL_ORDER.indexOf(e&&e.nivel); if(i>best){best=i;name=e.nivel;} }
+  return name;
+}
+function acOptions(field,data){
+  const G=window.COLOMBIA||{departamentos:[],municipios:{}};
+  if(field.source==="departamentos") return G.departamentos||[];
+  if(field.source==="municipios"){
+    const dep=data[field.dependsOn];
+    if(dep && G.municipios[dep]) return G.municipios[dep];
+    return Object.values(G.municipios||{}).flat();
+  }
+  return field.options||[];
+}
+
+/* Arma el "perfil" limpio a partir de las respuestas */
+function buildPerfil(d){
+  const ofs = Array.isArray(d.oficios)?d.oficios.filter(o=>o&&o.n):[];
+  const titulo = (ofs[0] && tidy(ofs[0].n)) || "Mi perfil laboral";
+  const chips=[];
+  const loc = d.localidad || d.ciudadResidencia;
+  if(loc) chips.push(loc);
+  const e = edad(d.fechaNacimiento); if(e!=null) chips.push(e+" años");
+  const nmax = nivelMax(d.estudios); if(nmax && nmax!=="Ninguno") chips.push(nmax);
+  if(d.modalidad && d.modalidad!=="Cualquiera") chips.push(d.modalidad);
+  if(d.disponibilidad) chips.push("Disponible: "+d.disponibilidad.toLowerCase());
+
+  const sections=[];
+  if(ofs.length>1) sections.push({ h:"Oficios que busca", list: ofs.map(o=>tidy(o.n)) });
+  if(hasVal(d.resumen)) sections.push({ h:"Sobre mí", body:tidy(d.resumen) });
+
+  const estudios = Array.isArray(d.estudios)?d.estudios.filter(x=>x&&(tidy(x.titulo)||x.nivel)):[];
+  if(estudios.length) sections.push({ h:"Formación", list: estudios.map(x=>{
+    let s = tidy(x.titulo) || x.nivel || "";
+    if(x.nivel && tidy(x.titulo)) s = x.nivel+": "+tidy(x.titulo);
+    if(tidy(x.institucion)) s += " — "+tidy(x.institucion);
+    return s;
+  }).filter(Boolean) });
+  const certs = Array.isArray(d.certificaciones)?d.certificaciones.filter(c=>c&&tidy(c.nombre)):[];
+  if(certs.length) sections.push({ h:"Certificaciones y cursos", list: certs.map(c=> tidy(c.nombre)+(tidy(c.entidad)?" — "+tidy(c.entidad):"")) });
+  const idiomas = Array.isArray(d.idiomas)?d.idiomas.filter(x=>x&&tidy(x.idioma)):[];
+  if(idiomas.length) sections.push({ h:"Idiomas", list: idiomas.map(x=>{
+    let s=tidy(x.idioma);
+    if(x.nivel) s+=" — "+x.nivel;
+    if(tidy(x.certificacion)) s+=" ("+tidy(x.certificacion)+")";
+    return s;
+  }) });
+  if(d.tieneLicencia==="Sí"){
+    const cats = Array.isArray(d.categoriasLicencia)?d.categoriasLicencia:[];
+    const codigos = cats.map(c=>c.split(" ")[0]).filter(Boolean);
+    sections.push({ h:"Licencia de conducción", body: codigos.length
+      ? "Licencia vigente, categoría(s): "+codigos.join(", ")+"."
+      : "Cuenta con licencia de conducción vigente." });
+  }
+
+  const expLines=[];
+  if(d.tieneExperiencia==="Sí"){
+    if(hasVal(d.aniosExperiencia)) expLines.push("Aproximadamente "+d.aniosExperiencia+" año(s) de experiencia.");
+    if(hasVal(d.experiencia)) expLines.push(tidy(d.experiencia));
+  } else if(d.tieneExperiencia==="No"){
+    expLines.push("Sin experiencia laboral previa, con disposición para aprender.");
+  }
+  if(hasVal(d.actividadPrincipal)){
+    const act = d.actividadPrincipal==="Otra" ? tidy(d.actividadOtra) : d.actividadPrincipal;
+    if(act) expLines.push("Actualmente: "+act.charAt(0).toLowerCase()+act.slice(1)+".");
+  }
+  if(expLines.length) sections.push({ h:"Experiencia", body:expLines.join(" ") });
+  if(d.tieneExperiencia==="Sí"){
+    const ofsExp = Array.isArray(d.oficiosExperiencia)?d.oficiosExperiencia.filter(o=>o&&o.n):[];
+    if(ofsExp.length) sections.push({ h:"Oficios con experiencia", list: ofsExp.map(o=>{
+      let s=tidy(o.n);
+      const det=[];
+      if(o.tipo) det.push(o.tipo.toLowerCase());
+      if(hasVal(o.meses)) det.push(o.meses+" mes"+(String(o.meses)==="1"?"":"es"));
+      if(det.length) s+=" — "+det.join(", ");
+      if(tidy(o.empresa)) s+=" ("+tidy(o.empresa)+")";
+      return s;
+    }) });
+  }
+
+  const hab=[];
+  if(hasVal(d.habilidades)) hab.push(tidy(d.habilidades));
+  if(hasVal(d.herramientas)) hab.push("Maneja: "+tidy(d.herramientas));
+  if(hab.length) sections.push({ h:"Habilidades", body:hab.join(" ") });
+
+  const saberes=[
+    ["Saber conocer", d.saberConocer],
+    ["Saber hacer",   d.saberHacer],
+    ["Saber ser",     d.saberSer],
+    ["Saber convivir",d.saberConvivir],
+  ].filter(([,v])=>hasVal(v)).map(([h,v])=>h+": "+tidy(v));
+  if(saberes.length) sections.push({ h:"Sus saberes", list:saberes });
+
+
+
+  const pob=[];
+  if(hasVal(d.cultura)&&d.cultura!=="Ninguno") pob.push("Se reconoce como: "+d.cultura+".");
+  const grupos=Array.isArray(d.gruposPoblacionales)?d.gruposPoblacionales.filter(g=>g!=="Ninguno"&&g!=="Otro"):[];
+  if(Array.isArray(d.gruposPoblacionales)&&d.gruposPoblacionales.includes("Otro")&&hasVal(d.grupoOtro)) grupos.push(tidy(d.grupoOtro));
+  if(grupos.length) pob.push("Grupos poblacionales: "+grupos.join(", ")+".");
+  if(pob.length) sections.push({ h:"Enfoque poblacional", list:pob });
+
+  const pref=[];
+  if(Array.isArray(d.tipoContrato)&&d.tipoContrato.length) pref.push("Contrato: "+d.tipoContrato.join(", ")+".");
+  if(d.horario && (d.horario.desde||d.horario.hasta)) pref.push("Disponible de "+(d.horario.desde||"—")+" a "+(d.horario.hasta||"—")+".");
+  if(Array.isArray(d.dias)&&d.dias.length) pref.push("Días: "+d.dias.join(", ")+".");
+  if(Array.isArray(d.tipoJornada)&&d.tipoJornada.length) pref.push("Jornada: "+d.tipoJornada.join(", ")+".");
+  if(hasVal(d.modalidad)) pref.push("Modalidad: "+d.modalidad+".");
+  if(hasVal(d.salarioEsperado)) pref.push("Aspiración salarial: "+d.salarioEsperado+".");
+  if(pref.length) sections.push({ h:"Preferencias laborales", list:pref });
+
+  const cont=[];
+  if(d.direccion && dirPreview(d.direccion)) cont.push("Dirección: "+dirPreview(d.direccion));
+  if(hasVal(d.telefono)) cont.push("Celular: "+d.telefono);
+  if(hasVal(d.correo)) cont.push("Correo: "+d.correo);
+  if(hasVal(d.medioPreferido)) cont.push("Contacto preferido: "+d.medioPreferido);
+  if(cont.length) sections.push({ h:"Contacto", list:cont });
+
+  return { nombre:tidy(d.nombre), titulo, chips, sections };
+}
+
+/* ============================================================
+   ELEVATOR PITCH PARA EMPRESAS
+   Redacta, a partir del perfil, un pitch breve en TERCERA PERSONA
+   (voz de la Agencia) para presentar al candidato ante una empresa.
+
+   · Hoy la redacción es LOCAL y determinista (buildPitch), sin llamadas
+     externas: Perfil Claro es un HTML sin backend.
+   · El punto de enganche para un LLM ya está listo:
+       - PITCH_SYSTEM_PROMPT      → instrucciones del "caseworker" virtual.
+       - buildPitchInput(data)    → resumen del perfil SIN datos sensibles.
+       - generarPitchConClaude()  → llamada a Claude (claude-opus-4-8).
+     Para activarlo: agregue un campo de API key y, en PitchCard, llame a
+     generarPitchConClaude(data, apiKey). En producción hágalo a través de un
+     backend propio: una API key en el navegador es visible para quien abra
+     el archivo.
+   ============================================================ */
+
+const PITCH_SYSTEM_PROMPT = `Eres un/a caseworker virtual de una agencia pública de empleo. Recibes los datos de perfil de una persona buscando trabajo (nombre, oficios de interés, formación, experiencia laboral, habilidades, saberes —conocer, hacer, ser, convivir—, disponibilidad y preferencias laborales) y debes producir un "elevator pitch" breve y persuasivo para empresas que buscan contratar.
+
+Reglas clave:
+- Escribe siempre en español, en tercera persona, tono profesional y cálido.
+- El pitch debe tener 3-5 frases (60-90 palabras): quién es, qué oficio busca, su experiencia/formación más relevante, y una fortaleza personal (saber ser/convivir) que la destaque.
+- Nunca inventes datos: usa solo la información entregada. Si falta un dato clave (oficio, experiencia), dilo brevemente en vez de rellenar con suposiciones.
+- No incluyas datos sensibles innecesarios (documento de identidad, dirección exacta, orientación sexual, identidad de género, salud) salvo que sean relevantes para ajustes razonables solicitados.
+- Si te dan el perfil en JSON o texto de formulario, extrae y resume; si piden varios formatos (pitch corto, resumen extendido, lista de habilidades), ofrécelos por separado y claramente etiquetados.
+- Si el perfil está incompleto, pide solo los campos mínimos necesarios para un buen pitch.`;
+
+/* Etiquetas de nivel educativo redactadas para el pitch (concuerdan con "formación …") */
+const NIVEL_PITCH = {
+  "Preescolar":"básica","Básica Primaria (1-5)":"básica primaria","Básica Secundaria (6-9)":"básica secundaria",
+  "Media (10-11)":"media (bachiller)","Técnico":"técnica","Tecnológico":"tecnológica","Universitario":"universitaria",
+  "Especialización":"de posgrado (especialización)","Maestría":"de maestría","Doctorado":"de doctorado",
+};
+
+/* Fortalezas: se buscan en texto NORMALIZADO (sin tildes, ñ→n) para no inventar.
+   Se expresan como sustantivos ("su responsabilidad") para evitar concordancia de género. */
+const PITCH_STRENGTHS = [
+  { re:/responsab/,                         s:"su responsabilidad" },
+  { re:/puntual/,                           s:"su puntualidad" },
+  { re:/organiz/,                           s:"su capacidad de organización" },
+  { re:/equipo|companer/,                   s:"su disposición para el trabajo en equipo" },
+  { re:/servicio al cliente|vocaci|atenci/, s:"su vocación de servicio" },
+  { re:/aprend/,                            s:"su facilidad para aprender" },
+  { re:/comprometi|compromiso/,             s:"su compromiso" },
+  { re:/proactiv|iniciativa/,               s:"su iniciativa" },
+  { re:/escuch/,                            s:"su capacidad de escucha" },
+  { re:/ayud|colabor|apoy/,                 s:"su actitud colaboradora" },
+  { re:/termin|persever|constan/,           s:"su perseverancia" },
+  { re:/honest/,                            s:"su honestidad" },
+  { re:/respet|buen trato/,                 s:"su buen trato" },
+];
+
+function pitchNombre(data){
+  const n=tidy(data.nombre); if(!n) return "";
+  return n.split(" ")[0];
+}
+function join3(a){
+  a=a.filter(Boolean);
+  if(a.length<=1) return a[0]||"";
+  return a.slice(0,-1).join(", ")+" y "+a[a.length-1];
+}
+function pitchStrengths(data){
+  const t=norm([data.saberSer,data.saberConvivir,data.saberHacer,data.saberConocer].filter(hasVal).join(" "));
+  if(!t) return [];
+  const out=[];
+  for(const {re,s} of PITCH_STRENGTHS){ if(re.test(t)&&!out.includes(s)) out.push(s); if(out.length>=3) break; }
+  return out;
+}
+function estudioDestacado(estudios){
+  let best=null,bi=-1;
+  for(const e of estudios){ const i=NIVEL_ORDER.indexOf(e&&e.nivel); if(i>bi){bi=i;best=e;} }
+  return best||estudios[0];
+}
+function formacionResumen(data){
+  const estudios=Array.isArray(data.estudios)?data.estudios.filter(e=>e&&(tidy(e.titulo)||e.nivel)):[];
+  let s="";
+  if(estudios.length){
+    const best=estudioDestacado(estudios);
+    const titulo=tidy(best.titulo);
+    const nivel=(best.nivel&&best.nivel!=="Ninguno")?(NIVEL_PITCH[best.nivel]||best.nivel.toLowerCase()):"";
+    if(titulo&&nivel) s="Cuenta con formación "+nivel+": "+titulo;
+    else if(titulo)   s="Cuenta con formación en "+titulo;
+    else if(nivel)    s="Cuenta con formación "+nivel;
+    if(s&&tidy(best.institucion)) s+=" ("+tidy(best.institucion)+")";
+  }
+  const idi=(Array.isArray(data.idiomas)?data.idiomas:[]).filter(x=>x&&tidy(x.idioma)&&norm(x.idioma)!=="espanol"&&x.nivel);
+  if(idi.length){
+    const x=idi[0];
+    const frag="maneja "+tidy(x.idioma).toLowerCase()+" (nivel "+x.nivel.toLowerCase()+")";
+    s = s ? s+"; "+frag : "Además, "+frag;
+  }
+  return s?s+".":"";
+}
+function experienciaResumen(data){
+  const ofs=Array.isArray(data.oficiosExperiencia)?data.oficiosExperiencia.filter(o=>o&&o.n):[];
+  if(ofs.length){
+    const o=ofs[0]; let s="Aporta experiencia como "+tidy(o.n);
+    const det=[];
+    if(o.tipo) det.push(o.tipo.toLowerCase());
+    if(hasVal(o.meses)) det.push(o.meses+" mes"+(String(o.meses)==="1"?"":"es"));
+    if(det.length) s+=" ("+det.join(", ")+")";
+    if(ofs.length>1){ const extra=ofs.length-1; s+= extra===1 ? " y en otro oficio más" : " y en otros "+extra+" oficios"; }
+    return s+".";
+  }
+  if(hasVal(data.aniosExperiencia)) return "Suma alrededor de "+data.aniosExperiencia+" año"+(String(data.aniosExperiencia)==="1"?"":"s")+" de experiencia laboral.";
+  if(data.tieneExperiencia==="Sí") return "Cuenta con experiencia laboral previa.";
+  if(data.tieneExperiencia==="No") return "No registra experiencia formal previa, pero muestra disposición para aprender.";
+  return "";
+}
+function oficioPhrase(data){
+  const ofs=Array.isArray(data.oficios)?data.oficios.filter(o=>o&&tidy(o.n)):[];
+  if(!ofs.length) return null;
+  const o1=tidy(ofs[0].n);
+  if(ofs.length>=2) return "en oficios como "+o1+" y "+tidy(ofs[1].n);
+  return "como "+o1;
+}
+function disponibilidadFrase(data){
+  let s="";
+  if(hasVal(data.disponibilidad)) s="Está disponible para empezar "+data.disponibilidad.toLowerCase();
+  const jor=Array.isArray(data.tipoJornada)?data.tipoJornada.filter(Boolean):[];
+  if(jor.length){
+    const frag="jornada de "+jor.map(j=>j.toLowerCase()).join(" o ");
+    s = s ? s+", en "+frag : "Busca "+frag;
+  } else if(hasVal(data.modalidad)&&data.modalidad!=="Cualquiera"){
+    s = s ? s+", en modalidad "+data.modalidad.toLowerCase() : "Busca trabajo en modalidad "+data.modalidad.toLowerCase();
+  }
+  return s?s+".":"";
+}
+
+/* Devuelve { text, notes }. text = pitch (3-5 frases, ~60-90 palabras).
+   notes = datos clave que faltan para un mejor pitch (no se inventan). */
+function buildPitch(data){
+  const nombre=pitchNombre(data);
+  const oficio=oficioPhrase(data);
+
+  const notes=[];
+  if(!oficio) notes.push("el oficio que busca");
+  if(!hasVal(data.tieneExperiencia)) notes.push("su experiencia laboral");
+  if(!hasVal(data.saberSer)&&!hasVal(data.saberConvivir)) notes.push("cómo se describe (saber ser / convivir)");
+
+  if(!nombre&&!oficio) return { text:"", notes };
+
+  const sPres = oficio
+    ? (nombre||"Esta persona")+" busca vincularse laboralmente "+oficio+"."
+    : (nombre?nombre+" está en búsqueda de empleo.":"");
+  const sForm = formacionResumen(data);
+  const sExp  = experienciaResumen(data);
+  const str   = pitchStrengths(data);
+  const sStr  = str.length ? "Destaca por "+join3(str)+"." : "";
+  const sDisp = disponibilidadFrase(data);
+
+  let sentences=[sPres,sForm,sExp,sStr,sDisp].filter(Boolean);
+  const wc=arr=>arr.join(" ").split(/\s+/).filter(Boolean).length;
+  const dropOrder=[sDisp,sForm];         // se recortan primero si excede ~90 palabras
+  while(wc(sentences)>92 && sentences.length>3){
+    let dropped=false;
+    for(const cand of dropOrder){ const i=cand?sentences.indexOf(cand):-1; if(i!==-1){ sentences.splice(i,1); dropped=true; break; } }
+    if(!dropped) break;
+  }
+  return { text:sentences.join(" "), notes };
+}
+
+/* Resumen del perfil SIN datos sensibles, para enviar a un LLM.
+   Excluye: documento, fechas, dirección, contacto, enfoque poblacional,
+   orientación sexual, identidad de género y discapacidad. */
+function buildPitchInput(data){
+  const arr=(x)=>Array.isArray(x)?x:[];
+  return {
+    nombre: pitchNombre(data),
+    oficios_de_interes: arr(data.oficios).map(o=>o&&tidy(o.n)).filter(Boolean),
+    formacion: {
+      estudios: arr(data.estudios).filter(e=>e&&(tidy(e.titulo)||e.nivel))
+        .map(e=>({ nivel:e.nivel, titulo:tidy(e.titulo), institucion:tidy(e.institucion) })),
+      certificaciones: arr(data.certificaciones).filter(c=>c&&tidy(c.nombre))
+        .map(c=>({ nombre:tidy(c.nombre), entidad:tidy(c.entidad) })),
+      idiomas: arr(data.idiomas).filter(x=>x&&tidy(x.idioma))
+        .map(x=>({ idioma:tidy(x.idioma), nivel:x.nivel, certificacion:tidy(x.certificacion) })),
+      licencia_conduccion: data.tieneLicencia==="Sí" ? arr(data.categoriasLicencia) : null,
+    },
+    experiencia: {
+      tiene: data.tieneExperiencia||null,
+      oficios: arr(data.oficiosExperiencia).filter(o=>o&&o.n)
+        .map(o=>({ oficio:tidy(o.n), tipo:o.tipo||null, meses:o.meses||null, empresa:tidy(o.empresa) })),
+    },
+    saberes: {
+      saber_conocer: tidy(data.saberConocer),
+      saber_hacer:   tidy(data.saberHacer),
+      saber_ser:     tidy(data.saberSer),
+      saber_convivir:tidy(data.saberConvivir),
+    },
+    disponibilidad: data.disponibilidad||null,
+    preferencias: {
+      tipo_contrato: arr(data.tipoContrato),
+      jornada:       arr(data.tipoJornada),
+      modalidad:     data.modalidad||null,
+      dias:          arr(data.dias),
+      puede_desplazarse: data.puedeDesplazarse||null,
+    },
+  };
+}
+
+/* Enganche LLM (aún NO conectado en la UI). Llama a Claude desde el navegador.
+   Para usarlo: const pitch = await generarPitchConClaude(data, apiKey); */
+async function generarPitchConClaude(data, apiKey, opts={}){
+  const perfil=buildPitchInput(data);
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "content-type":"application/json",
+      "x-api-key":apiKey,
+      "anthropic-version":"2023-06-01",
+      // Necesario para llamar a la API directamente desde el navegador (solo prototipo):
+      "anthropic-dangerous-direct-browser-access":"true",
+    },
+    body:JSON.stringify({
+      model: opts.model||"claude-opus-4-8",
+      max_tokens: 1024,
+      system: PITCH_SYSTEM_PROMPT,
+      messages:[{ role:"user", content:
+        "Perfil de la persona (JSON). Genera el elevator pitch para empresas.\n\n"+JSON.stringify(perfil,null,2) }],
+    }),
+  });
+  if(!res.ok) throw new Error("Error de la API ("+res.status+"): "+await res.text());
+  const json=await res.json();
+  return (json.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
+}
+
+/* ============================================================
+   Icon
+   ============================================================ */
+function Icon({ name, size=18, stroke=1.6, style }){
+  const p={ width:size, height:size, viewBox:"0 0 24 24", fill:"none",
+    stroke:"currentColor", strokeWidth:stroke, strokeLinecap:"round", strokeLinejoin:"round", style };
+  const paths={
+    check:<polyline points="20 6 9 17 4 12"/>,
+    arrow:<polyline points="9 6 15 12 9 18"/>,
+    back:<polyline points="15 6 9 12 15 18"/>,
+    chevron:<polyline points="6 9 12 15 18 9"/>,
+    user:<g><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>,
+    doc:<g><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></g>,
+    building:<g><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h0M13 8h0M9 12h0M13 12h0M9 16h2"/></g>,
+    send:<g><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></g>,
+  };
+  return <svg {...p}>{paths[name]||null}</svg>;
+}
+function Chip({ children }){ return <span className="vc-chip">{children}</span>; }
+
+/* ============================================================
+   Autocomplete — departamentos / municipios
+   ============================================================ */
+function Autocomplete({ field, value, onChange, data, autoFocus }){
+  const [q,setQ]=useState(value||"");
+  const [open,setOpen]=useState(false);
+  const [hi,setHi]=useState(0);
+  const ref=useRef(null);
+  useEffect(()=>{ setQ(value||""); },[value]);
+  useEffect(()=>{ if(autoFocus&&ref.current) ref.current.focus(); },[autoFocus,field.id]);
+
+  const opts=acOptions(field,data);
+  const nq=norm(q);
+  const matches=(nq ? opts.filter(o=>norm(o).includes(nq)) : opts);
+  const shown=matches.slice(0,50);
+  const pick=(o)=>{ onChange(o); setQ(o); setOpen(false); };
+
+  return (
+    <div className="vc-field-wrap">
+      <div className="pc-ac">
+        <input ref={ref} className="vc-input" value={q} placeholder={field.placeholder||"Escriba para buscar…"}
+          onChange={e=>{ setQ(e.target.value); onChange(e.target.value); setOpen(true); setHi(0); }}
+          onFocus={()=>setOpen(true)}
+          onBlur={()=>setTimeout(()=>setOpen(false),140)}
+          onKeyDown={e=>{
+            if(e.key==="ArrowDown"){ e.preventDefault(); setOpen(true); setHi(h=>Math.min(h+1,shown.length-1)); }
+            else if(e.key==="ArrowUp"){ e.preventDefault(); setHi(h=>Math.max(h-1,0)); }
+            else if(e.key==="Enter"&&open&&shown[hi]){ e.preventDefault(); pick(shown[hi]); }
+            else if(e.key==="Escape"){ setOpen(false); }
+          }}/>
+        {open && shown.length>0 &&
+          <ul className="pc-ac-list">
+            {shown.map((o,i)=>(
+              <li key={o} className={"pc-ac-item"+(i===hi?" hi":"")}
+                onMouseDown={e=>{ e.preventDefault(); pick(o); }} onMouseEnter={()=>setHi(i)}>{o}</li>
+            ))}
+            {matches.length>shown.length && <li className="pc-ac-more">Siga escribiendo para afinar…</li>}
+          </ul>}
+        {open && nq && shown.length===0 &&
+          <ul className="pc-ac-list"><li className="pc-ac-empty">Sin resultados — puede escribir el nombre a mano.</li></ul>}
+      </div>
+    </div>);
+}
+
+/* ============================================================
+   DireccionField — dirección estructurada (formato colombiano).
+   Guarda un objeto {via,numero,compVia,numeroComp,adicional}.
+   ============================================================ */
+const DIR_VIAS = ["Calle","Carrera","Avenida","Avenida Calle","Avenida Carrera",
+  "Circular","Circunvalar","Diagonal","Transversal","Manzana","Vereda","Otra"];
+function dirPreview(d){
+  d=d||{};
+  let s=[d.via,d.numero,d.compVia].filter(v=>v&&String(v).trim()).join(" ").trim();
+  if(d.numeroComp && String(d.numeroComp).trim()) s += (s?" # ":"# ")+String(d.numeroComp).trim();
+  if(d.adicional && String(d.adicional).trim()) s += (s?", ":"")+String(d.adicional).trim();
+  return s.trim();
+}
+function DireccionField({ value, onChange }){
+  const d=value||{};
+  const set=(k,v)=> onChange({ ...d, [k]:v });
+  const prev=dirPreview(d);
+  return (
+    <div className="pc-dir">
+      <div className="pc-dir-row">
+        <div className="pc-dir-field pc-dir-via">
+          <label>Vía principal</label>
+          <div className="vc-select-wrap">
+            <select className="vc-input vc-select" value={d.via||""} onChange={e=>set("via",e.target.value)}>
+              <option value="">Tipo de vía…</option>
+              {DIR_VIAS.map(o=><option key={o} value={o}>{o}</option>)}
+            </select>
+            <Icon name="chevron" size={16}/>
+          </div>
+        </div>
+        <div className="pc-dir-field">
+          <label>Número vía</label>
+          <input className="vc-input" value={d.numero||""} placeholder="Ej.: 45" onChange={e=>set("numero",e.target.value)}/>
+        </div>
+        <div className="pc-dir-field pc-dir-sm">
+          <label>Complemento Nro. vía</label>
+          <input className="vc-input" value={d.compVia||""} placeholder="A, Bis, Sur…" onChange={e=>set("compVia",e.target.value)}/>
+        </div>
+      </div>
+      <div className="pc-dir-row">
+        <div className="pc-dir-field">
+          <label>Número - complemento dirección</label>
+          <input className="vc-input" value={d.numeroComp||""} placeholder="Ej.: 12-34" onChange={e=>set("numeroComp",e.target.value)}/>
+        </div>
+      </div>
+      <div className="pc-dir-row">
+        <div className="pc-dir-field pc-dir-full">
+          <label>Información adicional</label>
+          <input className="vc-input" value={d.adicional||""} placeholder="Barrio, conjunto, torre, apartamento, referencia…" onChange={e=>set("adicional",e.target.value)}/>
+        </div>
+      </div>
+      {prev && <p className="pc-dir-preview">Dirección: <strong>{prev}</strong></p>}
+    </div>
+  );
+}
+
+/* ============================================================
+   RepeaterField — lista de entradas repetibles con subcampos.
+   field.fields = [{k,label,type:'text'|'select',options,placeholder,wide}]
+   Guarda un arreglo de objetos.
+   ============================================================ */
+function RepeaterField({ field, value, onChange }){
+  const items = Array.isArray(value)?value:[];
+  const cols = field.fields;
+  const blank = ()=>{ const o={}; cols.forEach(c=>o[c.k]=""); return o; };
+  const add = ()=> onChange([...items, blank()]);
+  const setK = (i,k,v)=> onChange(items.map((it,j)=> j===i?{...it,[k]:v}:it));
+  const del = (i)=> onChange(items.filter((_,j)=>j!==i));
+  return (
+    <div className="pc-rep">
+      {items.length===0 && <p className="pc-rep-empty">Aún no ha agregado {field.itemLabel||"entradas"}. Toque el botón para agregar.</p>}
+      {items.map((it,i)=>(
+        <div className="pc-rep-item" key={i}>
+          <button type="button" className="pc-rep-del" onClick={()=>del(i)} aria-label="Quitar">×</button>
+          <div className="pc-rep-grid">
+            {cols.map(c=>(
+              <div className={"pc-rep-field"+(c.wide?" wide":"")} key={c.k}>
+                <label>{c.label}</label>
+                {c.type==="select" ? (
+                  <div className="vc-select-wrap">
+                    <select className="vc-input vc-select" value={it[c.k]||""} onChange={e=>setK(i,c.k,e.target.value)}>
+                      <option value="">{c.placeholder||"Seleccione…"}</option>
+                      {c.options.map(o=><option key={o} value={o}>{o}</option>)}
+                    </select>
+                    <Icon name="chevron" size={16}/>
+                  </div>
+                ) : (
+                  <input className="vc-input" value={it[c.k]||""} placeholder={c.placeholder||""} onChange={e=>setK(i,c.k,e.target.value)}/>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <button type="button" className="pc-rep-add" onClick={add}>+ Agregar {field.itemLabel||"entrada"}</button>
+    </div>
+  );
+}
+
+/* ============================================================
+   HorarioField — rango de horas disponible (desde / hasta).
+   Solo horas enteras (HH:00), elegidas de un menú. Guarda {desde,hasta}.
+   ============================================================ */
+// TimePick — una hora entera con slider (1–12) + toggle deslizante AM/PM.
+// Guarda "HH:00" en 24h.
+function TimePick({ value, onChange }){
+  const has = value && /^\d{1,2}:\d{2}$/.test(value);
+  const h24 = has ? parseInt(value.slice(0,2),10) : 8;
+  let h12 = h24 % 12; if(h12===0) h12=12;
+  const ampm = h24 < 12 ? "AM" : "PM";
+  const emit = (nh12, nampm)=>{
+    let nh = nh12 % 12; if(nampm==="PM") nh += 12;
+    onChange(String(nh).padStart(2,"0")+":00");
+  };
+  return (
+    <div className="pc-time">
+      <div className="pc-time-top">
+        <span className="pc-time-val">{h12}:00</span>
+        <div className={"pc-ampm "+(ampm==="PM"?"pm":"am")}>
+          <span className="pc-ampm-thumb"></span>
+          <button type="button" className={ampm==="AM"?"on":""} onClick={()=>emit(h12,"AM")}>AM</button>
+          <button type="button" className={ampm==="PM"?"on":""} onClick={()=>emit(h12,"PM")}>PM</button>
+        </div>
+      </div>
+      <input type="range" min="1" max="12" step="1" value={h12} className="pc-time-slider"
+        onChange={e=>emit(parseInt(e.target.value,10), ampm)}/>
+    </div>
+  );
+}
+function HorarioField({ value, onChange }){
+  const v = value || {};
+  const set = (k,x)=> onChange({ ...v, [k]:x });
+  return (
+    <div className="pc-horario">
+      <div className="pc-hor-field">
+        <label>Disponible desde</label>
+        <TimePick value={v.desde} onChange={x=>set("desde",x)}/>
+      </div>
+      <div className="pc-hor-field">
+        <label>Disponible hasta</label>
+        <TimePick value={v.hasta} onChange={x=>set("hasta",x)}/>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Motor CUOC 2025 (DANE) — portado de cuoc.js del repo ADE-nexo.
+   Búsqueda léxica/sinónimos, SIN IA. Índice (533 ocupaciones) cargado
+   perezosamente inyectando cuoc-index.js (define window.CUOC_INDEX);
+   así funciona servido por HTTP y también abriendo el archivo (file://).
+   ============================================================ */
+const CUOC_STOP=new Set('de la el los las y en a por para con del al un una o u e'.split(' '));
+function cuShort(s){ return String(s==null?'':s).split(' / ')[0].trim(); }
+function cuNorm(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+function cuTok(s){ return cuNorm(s).split(' ').filter(t=>t.length>1 && !CUOC_STOP.has(t)); }
+function cuStemEq(a,b){ if(a===b) return true; const n=Math.min(a.length,b.length); if(n<5||Math.abs(a.length-b.length)>3) return false; const k=Math.min(n,7); return a.slice(0,k)===b.slice(0,k); }
+let _cuCat=null,_cuDocs=null,_cuByCode=null,_cuGroups=null,_cuLoad=null;
+function cuSetCatalog(cat){
+  _cuCat=cat;
+  _cuByCode=new Map(cat.ocupaciones.map(o=>[o.c,o]));
+  _cuGroups={ gg:new Map(cat.grandesGrupos.map(g=>[g.c,g])), sp:new Map(cat.subgruposPrincipales.map(g=>[g.c,g])),
+    sg:new Map(cat.subgrupos.map(g=>[g.c,g])), gp:new Map(cat.gruposPrimarios.map(g=>[g.c,g])) };
+  _cuDocs=cat.ocupaciones.map(o=>{
+    const nameTokens=new Set(cuTok(o.n)); const denomTokens=new Set(); const denomNorms=[];
+    for(const d of o.d||[]){ denomNorms.push(cuNorm(d)); for(const t of cuTok(d)) denomTokens.add(t); }
+    return { o, nameNorm:cuNorm(o.n), nameTokens, denomTokens, denomNorms };
+  });
+  return cat;
+}
+function cuLoad(){
+  if(_cuCat) return Promise.resolve(_cuCat);
+  if(_cuLoad) return _cuLoad;
+  _cuLoad=new Promise((resolve,reject)=>{
+    if(window.CUOC_INDEX){ resolve(cuSetCatalog(window.CUOC_INDEX)); return; }
+    const s=document.createElement('script'); s.src='cuoc-index.js';
+    s.onload=()=> window.CUOC_INDEX ? resolve(cuSetCatalog(window.CUOC_INDEX)) : reject(new Error('CUOC vacío'));
+    s.onerror=()=> reject(new Error('No se pudo cargar cuoc-index.js'));
+    document.head.appendChild(s);
+  });
+  return _cuLoad;
+}
+function cuScore(qn,qt,d){
+  if(!qt.length) return 0;
+  let sc=0;
+  if(qn===d.nameNorm) sc+=25;
+  if(d.denomNorms.some(x=>x===qn)) sc+=20;
+  if(qn && d.nameNorm.includes(qn)) sc+=10;
+  if(qn && d.denomNorms.some(x=>x.includes(qn))) sc+=7;
+  for(const t of qt){
+    if(d.nameTokens.has(t)){ sc+=4; continue; }
+    if(d.denomTokens.has(t)) sc+=2.5;
+    for(const nt of d.nameTokens){ if(cuStemEq(t,nt)){ sc+=1.5; break; } }
+  }
+  if(qt.length>=2){
+    for(const dn of d.denomNorms){
+      let hits=0;
+      for(const t of qt){ if(dn.includes(t)) hits++; if(hits>=2) break; }
+      if(hits>=2){ sc+=2.5; break; }
+    }
+  }
+  return sc;
+}
+function cuSearch(query,limit){
+  if(!_cuDocs) return [];
+  limit=limit||8; const qn=cuNorm(query); const qt=cuTok(query); if(!qt.length) return [];
+  const out=[];
+  for(const d of _cuDocs){ const sc=cuScore(qn,qt,d); if(sc>0) out.push({score:sc,occ:d.o}); }
+  out.sort((a,b)=>b.score-a.score || a.occ.c.localeCompare(b.occ.c));
+  return out.slice(0,limit).map(r=>({codigo:r.occ.c, nombre:cuShort(r.occ.n), gg:r.occ.gg, niv:r.occ.niv}));
+}
+function cuByCodeGet(c){ return _cuByCode?_cuByCode.get(String(c))||null:null; }
+function cuPathLabel(code){
+  const o=cuByCodeGet(code); if(!o||!_cuGroups) return '';
+  const gp=_cuGroups.gp.get(o.p)||null; const gg=_cuGroups.gg.get(o.gg)||null;
+  return [gg&&gg.n, gp&&gp.n].filter(Boolean).map(cuShort).join(' › ');
+}
+
+/* ============================================================
+   OficiosPicker — multi-selección de oficios (buscar / escribir).
+   Guarda un arreglo: [{c,n,gg,niv} | {libre:true,n}].
+   ============================================================ */
+function OficiosPicker({ value, onChange, expand=false, max=5 }){
+  const sel=Array.isArray(value)?value:[];
+  const [ready,setReady]=useState(!!_cuCat);
+  const [q,setQ]=useState("");
+  const [writing,setWriting]=useState(false);
+  const [freeText,setFreeText]=useState("");
+  const [adding,setAdding]=useState(false);
+  useEffect(()=>{ let alive=true; if(!ready) cuLoad().then(()=>alive&&setReady(true)).catch(()=>{}); return ()=>{alive=false;}; },[ready]);
+
+  const MAX=max;
+  const full=sel.length>=MAX;
+  const has=(c)=> !!c && sel.some(o=>o.c===c);
+  const add=(occ)=>{ if(!occ||full) return; if(occ.c&&has(occ.c)) return; onChange([...sel,occ]); setAdding(false); };
+  const addCode=(code)=>{ const o=cuByCodeGet(code); if(o) add({c:o.c,n:cuShort(o.n),gg:o.gg,niv:o.niv}); setQ(""); };
+  const remove=(i)=> onChange(sel.filter((_,j)=>j!==i));
+  const setItem=(i,patch)=> onChange(sel.map((o,j)=> j===i?{...o,...patch}:o));
+  const addFree=()=>{ const t=freeText.trim(); if(!t) return; onChange([...sel,{libre:true,n:t}]); setFreeText(""); setWriting(false); setQ(""); setAdding(false); };
+
+  const results = ready && q.trim() ? cuSearch(q,8) : [];
+  const showPicker = !expand || sel.length===0 || adding;
+
+  return (
+    <div className="pc-of">
+      {sel.length>0 && !expand &&
+        <div className="pc-of-chips">
+          {sel.map((o,i)=>(
+            <span className="pc-of-chip" key={(o.c||o.n)+"-"+i}>{o.n}
+              <button type="button" onClick={()=>remove(i)} aria-label={"Quitar "+o.n}>×</button>
+            </span>
+          ))}
+        </div>}
+
+      {sel.length>0 && expand &&
+        <div className="pc-rep">
+          {sel.map((o,i)=>(
+            <div className="pc-rep-item" key={(o.c||o.n)+"-"+i}>
+              <button type="button" className="pc-rep-del" onClick={()=>remove(i)} aria-label={"Quitar "+o.n}>×</button>
+              <p className="pc-of-exp-name">{o.n}</p>
+              <div className="pc-rep-grid">
+                <div className="pc-rep-field wide">
+                  <label>¿La experiencia fue formal o informal?</label>
+                  <div className="vc-chips-pick">
+                    {["Formal","Informal"].map(t=>(
+                      <button type="button" key={t} className={"vc-pick"+(o.tipo===t?" on":"")}
+                        onClick={()=>setItem(i,{tipo:t})}>{t}</button>
+                    ))}
+                  </div>
+                  <p className="pc-of-exp-hint">Formal: con contrato o en una empresa. Informal: por su cuenta, por días, en familia o sin contrato.</p>
+                </div>
+                <div className="pc-rep-field">
+                  <label>¿Cuántos meses?</label>
+                  <input className="vc-input" inputMode="numeric" value={o.meses||""} placeholder="Ej.: 8"
+                    onChange={e=>setItem(i,{meses:e.target.value.replace(/[^\d]/g,"")})}/>
+                </div>
+                <div className="pc-rep-field">
+                  <label>¿En qué empresa o lugar?</label>
+                  <input className="vc-input" value={o.empresa||""} placeholder="Empresa, familia, por su cuenta…"
+                    onChange={e=>setItem(i,{empresa:e.target.value})}/>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>}
+
+      {!ready && <p className="pc-of-loading">Cargando oficios…</p>}
+
+      {ready && full && <p className="pc-of-empty">Ya agregó el máximo de {MAX} oficios. Quite alguno con la ✕ para cambiar.</p>}
+
+      {ready && !full && expand && sel.length>0 && !adding &&
+        <button type="button" className="pc-rep-add" onClick={()=>setAdding(true)}>+ Agregar experiencia en otro oficio</button>}
+
+      {showPicker && ready && !full && !writing &&
+        <input className="vc-input" value={q}
+          placeholder="Buscar oficio… (ej.: mesero, conductor, contador, vendedor)"
+          onChange={e=>{ setQ(e.target.value); }}/>}
+
+      {showPicker && ready && !full && !writing && q.trim() && (
+        results.length ?
+          <ul className="pc-of-results">
+            {results.map(r=>(
+              <li key={r.codigo}>
+                <button type="button" className={"pc-of-item"+(has(r.codigo)?" added":"")}
+                  disabled={has(r.codigo)} onClick={()=>addCode(r.codigo)}>
+                  <span className="pc-of-item-name">{r.nombre}</span>
+                  {has(r.codigo) && <span className="pc-of-item-added">✓ Ya agregado</span>}
+                </button>
+              </li>
+            ))}
+            <li><button type="button" className="pc-of-link" onClick={()=>{setWriting(true);setFreeText(q);}}>No encuentro mi oficio — escribirlo</button></li>
+          </ul>
+        :
+          <div className="pc-of-results">
+            <p className="pc-of-empty">Sin coincidencias. Pruebe con una palabra más general (el oficio).</p>
+            <button type="button" className="pc-of-link" onClick={()=>{setWriting(true);setFreeText(q);}}>No lo encuentro — escribirlo</button>
+          </div>
+      )}
+
+      {showPicker && ready && !full && writing &&
+        <div className="pc-of-write">
+          <input className="vc-input" value={freeText} autoFocus placeholder="Escriba el oficio como lo llama usted"
+            onChange={e=>setFreeText(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter"){ e.preventDefault(); addFree(); } }}/>
+          <button type="button" className="vc-btn ghost sm" onClick={()=>{setWriting(false);}}>Cancelar</button>
+          <button type="button" className="vc-btn solid sm" disabled={!freeText.trim()} onClick={addFree}>Agregar</button>
+        </div>}
+    </div>
+  );
+}
+
+/* ============================================================
+   Field — control adaptable al tipo
+   ============================================================ */
+function Field({ field, value, onChange, data, autoFocus }){
+  const f=field; const ref=useRef(null);
+  useEffect(()=>{ if(autoFocus&&ref.current&&ref.current.focus) ref.current.focus(); },[autoFocus,f.id]);
+  const err = f.validate && hasVal(value) ? f.validate(String(value)) : null;
+  const base="vc-input";
+
+  if(f.type==="autocomplete") return <Autocomplete field={f} value={value} onChange={onChange} data={data} autoFocus={autoFocus}/>;
+  if(f.type==="oficios") return <OficiosPicker value={value} onChange={onChange}/>;
+  if(f.type==="oficiosExperiencia") return <OficiosPicker value={value} onChange={onChange} expand max={f.max||5}/>;
+  if(f.type==="direccion") return <DireccionField value={value} onChange={onChange}/>;
+  if(f.type==="repeater") return <RepeaterField field={f} value={value} onChange={onChange}/>;
+  if(f.type==="horario") return <HorarioField value={value} onChange={onChange}/>;
+
+  if(f.type==="consent"){
+    return (
+      <div className="vc-field-wrap">
+        <div className="pc-consent">{f.policy} <strong>Manifiesto que he leído y conozco la Política de Tratamiento y Protección de Datos Personales.</strong></div>
+        <div className="vc-chips-pick" style={{marginTop:"4px"}}>
+          {[["Sí","Sí, autorizo"],["No","No autorizo"]].map(([val,lab])=>(
+            <button type="button" key={val} className={"vc-pick"+(value===val?" on":"")} onClick={()=>onChange(val)}>{lab}</button>
+          ))}
+        </div>
+      </div>);
+  }
+  if(f.type==="textarea"){
+    return (
+      <div className="vc-field-wrap">
+        <textarea ref={ref} className={base+" vc-textarea"} rows={3} value={value||""}
+          placeholder={f.placeholder||""} onChange={e=>onChange(e.target.value)}/>
+        {err && <p className="vc-err">{err}</p>}
+      </div>);
+  }
+  if(f.type==="dropdown"){
+    return (
+      <div className="vc-field-wrap">
+        <div className="vc-select-wrap">
+          <select ref={ref} className={base+" vc-select"} value={value||""} onChange={e=>onChange(e.target.value)}>
+            <option value="">{f.placeholder||"Seleccione una opción…"}</option>
+            {f.options.map(o=><option key={o} value={o}>{o}</option>)}
+          </select>
+          <Icon name="chevron" size={16}/>
+        </div>
+        {err && <p className="vc-err">{err}</p>}
+      </div>);
+  }
+  if(f.type==="select"){
+    return (
+      <div className="vc-chips-pick">
+        {f.options.map(o=>(
+          <button type="button" key={o} className={"vc-pick"+(value===o?" on":"")} onClick={()=>onChange(o)}>{o}</button>
+        ))}
+      </div>);
+  }
+  if(f.type==="yesno"){
+    return (
+      <div className="vc-chips-pick">
+        {["Sí","No"].map(o=>(
+          <button type="button" key={o} className={"vc-pick"+(value===o?" on":"")} onClick={()=>onChange(o)}>{o}</button>
+        ))}
+      </div>);
+  }
+  if(f.type==="multi"){
+    const arr=Array.isArray(value)?value:[];
+    const toggle=o=>{ if(arr.includes(o)) onChange(arr.filter(x=>x!==o)); else onChange([...arr,o]); };
+    return (
+      <div className="vc-chips-pick">
+        {f.options.map(o=>(
+          <button type="button" key={o} className={"vc-pick"+(arr.includes(o)?" on":"")} onClick={()=>toggle(o)}>{o}</button>
+        ))}
+      </div>);
+  }
+  if(f.type==="money"){
+    return (
+      <div className="vc-field-wrap">
+        <div className="vc-money">
+          <span className="vc-money-sign">$</span>
+          <input ref={ref} className={base+" vc-money-input"} inputMode="numeric"
+            value={value?Number(String(value).replace(/\D/g,"")).toLocaleString("es-CO"):""}
+            placeholder="0" onChange={e=>onChange(e.target.value.replace(/\D/g,""))}/>
+          <span className="vc-money-cur">COP</span>
+        </div>
+      </div>);
+  }
+  const inputType = f.type==="date"?"date":f.type==="email"?"email":f.type==="tel"?"tel":"text";
+  return (
+    <div className="vc-field-wrap">
+      <input ref={ref} className={base+(err?" vc-input-err":"")} type={inputType}
+        inputMode={f.type==="number"||f.type==="tel"?"numeric":undefined}
+        max={f.type==="date"?new Date().toISOString().slice(0,10):undefined}
+        value={value||""} placeholder={f.placeholder||""}
+        onChange={e=>{ let v=e.target.value; if(f.type==="number") v=v.replace(/[^\d]/g,""); onChange(v); }}/>
+      {err && <p className="vc-err">{err}</p>}
+    </div>);
+}
+
+/* ============================================================
+   Wizard — un grupo por paso, con bloques compactos (clusters)
+   ============================================================ */
+function Wizard({ data, setField, accent, onDone }){
+  const [step,setStep]=useState(0);
+  const g=GROUPS[step];
+  const fields=SCHEMA.filter(f=>f.group===g.id && isVisible(f,data));
+  const last=step===GROUPS.length-1;
+  const pct=Math.round(((step+1)/GROUPS.length)*100);
+
+  // Agrupa campos consecutivos que comparten cluster
+  const items=[];
+  for(let i=0;i<fields.length;i++){
+    const f=fields[i];
+    if(f.cluster){
+      const grp=[f];
+      while(i+1<fields.length && fields[i+1].cluster===f.cluster){ grp.push(fields[i+1]); i++; }
+      items.push({cluster:f.cluster, fields:grp});
+    } else items.push({field:f});
+  }
+
+  return (
+    <div className="vc-wizard">
+      <div className="vc-wz-rail">
+        {GROUPS.map((gr,i)=>(
+          <button key={gr.id} className={"vc-wz-step"+(i===step?" on":"")+(i<step?" done":"")} onClick={()=>setStep(i)}>
+            <span className="vc-wz-num">{i<step?<Icon name="check" size={14}/>:gr.n}</span>
+            <span className="vc-wz-label">{gr.title}</span>
+          </button>
+        ))}
+      </div>
+      <div className="vc-wz-main">
+        <div className="vc-progress"><div className="vc-progress-bar" style={{width:pct+"%",background:accent}}/></div>
+        <header className="vc-wz-head">
+          <span className="vc-wz-eyebrow" style={{color:accent}}>Paso {step+1} de {GROUPS.length}</span>
+          <h2>{g.title}</h2>
+          <p>{g.intro}</p>
+        </header>
+        <div className="vc-wz-fields">
+          {items.map((it,idx)=> it.cluster ? (
+            <div className="vc-row" key={it.cluster}>
+              <div className="vc-row-label">
+                <span>{CLUSTERS[it.cluster].title}{CLUSTERS[it.cluster].req && <i className="vc-req">*</i>}</span>
+                {CLUSTERS[it.cluster].explain && <small className="vc-explain">{CLUSTERS[it.cluster].explain}</small>}
+              </div>
+              <div className="pc-toggle-card">
+                {it.fields.map(f=>(
+                  <div className="pc-toggle-row" key={f.id}>
+                    <span className="pc-toggle-q">{f.label}{f.required && <i className="vc-req">*</i>}</span>
+                    <div className="pc-toggle-ans">
+                      {["Sí","No"].map(o=>(
+                        <button type="button" key={o}
+                          className={"pc-toggle-btn"+(data[f.id]===o?" on "+(o==="Sí"?"si":"no"):"")}
+                          onClick={()=>setField(f.id,o)}>{o}</button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* div (no <label>): envolver campos con botones en <label> reenvía el
+               clic al primer control y rompe la selección (bug documentado en CUOC). */
+            <div className="vc-row" key={it.field.id}>
+              <div className="vc-row-label">
+                <span>{it.field.label}{it.field.required && <i className="vc-req">*</i>}</span>
+                {it.field.explain && <small className="vc-explain">{it.field.explain}</small>}
+                {it.field.example && <small className="vc-eg">{it.field.example}</small>}
+              </div>
+              <Field field={it.field} value={data[it.field.id]} data={data}
+                onChange={v=>setField(it.field.id,v)} autoFocus={idx===0}/>
+            </div>
+          ))}
+        </div>
+        <div className="vc-wz-nav">
+          <button className="vc-btn ghost" disabled={step===0} onClick={()=>setStep(s=>Math.max(0,s-1))}>
+            <Icon name="back" size={16}/> Atrás
+          </button>
+          {!last ? (
+            <button className="vc-btn solid" style={{background:accent}} onClick={()=>setStep(s=>s+1)}>
+              Continuar <Icon name="arrow" size={16}/>
+            </button>
+          ) : (
+            <button className="vc-btn solid" style={{background:accent}} onClick={onDone}>
+              <Icon name="doc" size={16}/> Ver mi perfil
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PerfilDoc — el perfil limpio
+   ============================================================ */
+function PerfilDoc({ data, accent }){
+  const p=buildPerfil(data);
+  const empty=p.sections.length===0;
+  return (
+    <article className="vc-doc">
+      <header className="vc-doc-head">
+        {p.nombre && <p className="vc-doc-company">{p.nombre}</p>}
+        <h1 className="vc-doc-title">{p.titulo}</h1>
+        {p.chips.length>0 && <div className="vc-doc-chips">{p.chips.map((c,i)=><Chip key={i}>{c}</Chip>)}</div>}
+      </header>
+      {empty && <p className="vc-doc-empty">Su perfil aparecerá aquí a medida que complete la información.</p>}
+      <div className="vc-doc-body">
+        {p.sections.map((s,i)=>(
+          <section className="vc-doc-section" key={i}>
+            <h2 style={{color:accent}}>{s.h}</h2>
+            {s.body!=null && <p>{s.body}</p>}
+            {s.list && <ul>{s.list.map((li,j)=><li key={j}>{li}</li>)}</ul>}
+          </section>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================
+   PitchCard — elevator pitch para empresas (voz Agencia, 3.ª persona)
+   ============================================================ */
+function PitchCard({ data, accent }){
+  const { text, notes } = buildPitch(data);
+  const [copied,setCopied]=useState(false);
+  if(!text) return null;
+  const copiar=()=>{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text)
+        .then(()=>{ setCopied(true); setTimeout(()=>setCopied(false),1800); })
+        .catch(()=>{});
+    }
+  };
+  return (
+    <section className="pc-pitch">
+      <div className="pc-pitch-head">
+        <div>
+          <div className="pc-pitch-eyebrow" style={{color:accent}}>Perfil laboral</div>
+        </div>
+        <button className="vc-btn ghost sm" onClick={copiar}>{copied?"✓ Copiado":"Copiar"}</button>
+      </div>
+      <p className="pc-pitch-body">{text}</p>
+      {notes.length>0 &&
+        <p className="pc-pitch-note">Para un pitch más completo, agregue: {notes.join(", ")}.</p>}
+      <p className="pc-pitch-foot">
+        Redacción generada automáticamente a partir del perfil registrado. Revísela y ajústela antes de compartirla con una empresa.
+      </p>
+    </section>
+  );
+}
+
+/* ============================================================
+   GESTOR — Bandeja de perfiles registrados
+   ============================================================ */
+function GestorCard({ p, accent, onOpen }){
+  const d=p.data||{};
+  const chips=[];
+  const loc=d.localidad||d.ciudadResidencia; if(loc) chips.push(loc);
+  const e=edad(d.fechaNacimiento); if(e!=null) chips.push(e+" años");
+  const nm=nivelMax(d.estudios); if(nm&&nm!=="Ninguno") chips.push(nm);
+  if(d.disponibilidad) chips.push("Disponible: "+d.disponibilidad.toLowerCase());
+  const ofs=(Array.isArray(d.oficios)?d.oficios:[]).map(o=>o&&tidy(o.n)).filter(Boolean);
+  const pitch=(p.pitch&&p.pitch.trim())||buildPitch(d).text;
+  return (
+    <button className="pc-card" onClick={()=>onOpen(p.id)}>
+      <div className="pc-card-top">
+        <strong className="pc-card-name">{tidy(d.nombre)||"Perfil sin nombre"}</strong>
+        {p.pitchEditado && <span className="pc-card-flag">Pitch editado</span>}
+      </div>
+      {ofs.length>0 && <div className="pc-card-oficio">{ofs.join(" · ")}</div>}
+      {chips.length>0 && <div className="pc-card-chips">{chips.map((c,i)=><Chip key={i}>{c}</Chip>)}</div>}
+      {pitch && <p className="pc-card-pitch">{pitch}</p>}
+      <span className="pc-card-go" style={{color:accent}}>Ver perfil <Icon name="arrow" size={14}/></span>
+    </button>
+  );
+}
+
+function GestorBandeja({ inbox, accent, onOpen, onSeed }){
+  const [groupBy,setGroupBy]=useState("oficio");
+  const [q,setQ]=useState("");
+
+  const nq=norm(q);
+  const filtered = inbox.filter(p=>{
+    if(!nq) return true;
+    const d=p.data||{};
+    const hay=[d.nombre, ...(d.oficios||[]).map(o=>o&&o.n), d.localidad, d.ciudadResidencia]
+      .filter(Boolean).map(norm).join(" ");
+    return hay.includes(nq);
+  });
+  const groups = agruparPerfiles(filtered, groupBy);
+
+  return (
+    <div className="vc-stage">
+      <div className="pc-inbox-top">
+        <div>
+          <h2 className="pc-inbox-h">Bandeja de perfiles</h2>
+          <p className="pc-inbox-sub">
+            {inbox.length} perfil{inbox.length===1?"":"es"} registrado{inbox.length===1?"":"s"}
+            {nq && filtered.length!==inbox.length ? " · "+filtered.length+" coinciden" : ""}
+          </p>
+        </div>
+        {inbox.length>0 &&
+          <input className="vc-input pc-inbox-search" value={q}
+            placeholder="Buscar por nombre u oficio…" onChange={e=>setQ(e.target.value)}/>}
+      </div>
+
+      {inbox.length>0 &&
+        <div className="pc-inbox-controls">
+          <span className="pc-inbox-controls-lbl">Agrupar por</span>
+          <div className="vc-chips-pick">
+            {[["oficio","Oficio"],["localidad","Localidad"],["disponibilidad","Disponibilidad"],["none","Sin agrupar"]].map(([v,l])=>(
+              <button key={v} type="button" className={"vc-pick"+(groupBy===v?" on":"")} onClick={()=>setGroupBy(v)}>{l}</button>
+            ))}
+          </div>
+        </div>}
+
+      {inbox.length===0 &&
+        <div className="pc-inbox-empty">
+          <p>Aún no hay perfiles registrados. Cuando una persona envíe su perfil, aparecerá aquí.</p>
+          <button className="vc-btn solid" style={{background:accent}} onClick={onSeed}>Cargar perfiles de ejemplo</button>
+        </div>}
+
+      {inbox.length>0 && filtered.length===0 &&
+        <p className="vc-doc-empty">Ningún perfil coincide con “{q}”.</p>}
+
+      {groups.map(g=>(
+        <section className="pc-inbox-group" key={g.key}>
+          {groupBy!=="none" &&
+            <h3 className="pc-inbox-group-h">{g.key} <span className="pc-inbox-badge">{g.items.length}</span></h3>}
+          <div className="pc-inbox-grid">
+            {g.items.map(p=> <GestorCard key={p.id+"@"+g.key} p={p} accent={accent} onOpen={onOpen}/>)}
+          </div>
+        </section>
+      ))}
+
+      {groupBy==="oficio" && filtered.length>0 &&
+        <p className="pc-inbox-foot">Un candidato aparece bajo cada oficio que registró, por eso puede figurar en más de un grupo.</p>}
+    </div>
+  );
+}
+
+/* ============================================================
+   GESTOR — Detalle de un perfil (respuestas consolidadas + pitch editable)
+   ============================================================ */
+function GestorPerfil({ p, accent, onBack, onSavePitch, onRestorePitch }){
+  const d=p.data||{};
+  const base=()=> (p.pitch&&p.pitch.length)?p.pitch:(buildPitch(d).text||"");
+  const [text,setText]=useState(base);
+  const [saved,setSaved]=useState(false);
+  useEffect(()=>{ setText(base()); setSaved(false); },[p.id, p.pitch]);
+
+  const dirty = text !== base();
+  const words = text.trim()? text.trim().split(/\s+/).length : 0;
+  const guardar=()=>{ onSavePitch(p.id, text.trim()); setSaved(true); setTimeout(()=>setSaved(false),1800); };
+  const restaurar=()=>{ onRestorePitch(p.id); };
+
+  return (
+    <div className="vc-stage narrow">
+      <div className="vc-result-bar">
+        <button className="vc-btn ghost sm" onClick={onBack}><Icon name="back" size={15}/> Bandeja</button>
+        <span className="pc-perfil-meta">Recibido el {fechaCorta(p.enviadoEn)}</span>
+      </div>
+
+      <section className="pc-pitch" style={{marginBottom:"22px"}}>
+        <div className="pc-pitch-head">
+          <div>
+            <div className="pc-pitch-eyebrow" style={{color:accent}}>Borrador editable · para empresas</div>
+            <h3 className="pc-pitch-title">Perfil laboral</h3>
+          </div>
+          <div className="vc-result-actions">
+            <button className="vc-btn ghost sm" onClick={restaurar}>Restaurar original</button>
+            <button className="vc-btn solid sm" style={{background:accent}} onClick={guardar} disabled={!dirty && !saved}>
+              {saved?"✓ Guardado":"Guardar"}
+            </button>
+          </div>
+        </div>
+        <textarea className="vc-input vc-textarea pc-pitch-edit" rows={5} value={text} onChange={e=>setText(e.target.value)}/>
+        <p className="pc-pitch-foot">
+          {words} palabra{words===1?"":"s"}{p.pitchEditado?" · editado por la Agencia":""}. La Agencia puede ajustar este texto antes de compartirlo con una empresa.
+        </p>
+      </section>
+
+      <PerfilDoc data={d} accent={accent}/>
+    </div>
+  );
+}
+
+/* ============================================================
+   Landing
+   ============================================================ */
+function Landing({ accent, onStart, onGestor }){
+  return (
+    <div className="vc-landing">
+      <div className="vc-landing-inner">
+        <div className="vc-landing-mark" style={{background:accent}}><Icon name="user" size={30}/></div>
+        <h1>Perfil Claro</h1>
+        <p className="vc-landing-sub">
+          Registre su perfil laboral de forma clara y completa. La Agencia Distrital de Empleo
+          lo tendrá en cuenta para las vacantes que se ajusten a lo que usted busca y sabe hacer.
+        </p>
+        <div className="vc-landing-cards">
+          <button className="vc-role-card" onClick={onStart}>
+            <div className="vc-role-ic" style={{background:"color-mix(in oklab,"+accent+" 14%,white)",color:accent}}>
+              <Icon name="user" size={24}/>
+            </div>
+            <strong>Estoy buscando empleo</strong>
+            <p>Responda unas preguntas guiadas sobre usted, su formación y su experiencia. Le armamos su perfil.</p>
+            <span className="vc-role-go" style={{color:accent}}>Registrar mi perfil <Icon name="arrow" size={15}/></span>
+          </button>
+          <button className="vc-role-card" onClick={onGestor}>
+            <div className="vc-role-ic" style={{background:"color-mix(in oklab,"+accent+" 14%,white)",color:accent}}>
+              <Icon name="building" size={24}/>
+            </div>
+            <strong>Soy gestor de la Agencia</strong>
+            <p>Revise los perfiles registrados, agrúpelos por oficio y ajuste el perfil laboral de cada candidato.</p>
+            <span className="vc-role-go" style={{color:accent}}>Ver bandeja de perfiles <Icon name="arrow" size={15}/></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   App — router de pantallas + estado persistido
+   ============================================================ */
+const STORE_KEY="pc_perfil_v1";
+const load=()=>{ try{ return JSON.parse(localStorage.getItem(STORE_KEY))||{}; }catch(e){ return {}; } };
+const save=(d)=>{ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} };
+
+/* ---- Bandeja del gestor: perfiles enviados (persistidos en localStorage) ---- */
+const INBOX_KEY="pc_perfiles_v1";
+const loadInbox=()=>{ try{ return JSON.parse(localStorage.getItem(INBOX_KEY))||[]; }catch(e){ return []; } };
+const saveInbox=(a)=>{ try{ localStorage.setItem(INBOX_KEY, JSON.stringify(a)); }catch(e){} };
+function nuevoId(){ return "p_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function perfilDesdeData(data){
+  return { id:nuevoId(), enviadoEn:new Date().toISOString(), data, pitch:(buildPitch(data).text||""), pitchEditado:false };
+}
+/* Inserta o actualiza por número de documento; conserva la fecha de recepción
+   y el pitch si el gestor ya lo editó. */
+function upsertPerfil(inbox, data){
+  const nuevo=perfilDesdeData(data);
+  const doc=tidy(data.numDoc);
+  if(doc){
+    const i=inbox.findIndex(x=>x.data&&tidy(x.data.numDoc)===doc);
+    if(i!==-1){
+      const prev=inbox[i];
+      const copy=inbox.slice();
+      copy[i]={ ...nuevo, id:prev.id, enviadoEn:prev.enviadoEn,
+        pitch: prev.pitchEditado?prev.pitch:nuevo.pitch, pitchEditado:prev.pitchEditado };
+      return copy;
+    }
+  }
+  return [nuevo, ...inbox];
+}
+function sembrarPerfiles(inbox){
+  let out=inbox;
+  for(const s of SEMILLA_PERFILES) out=upsertPerfil(out, s);
+  return out;
+}
+function fechaCorta(iso){
+  if(!iso) return "";
+  const dt=new Date(iso); if(isNaN(dt)) return "";
+  return dt.toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"});
+}
+function perfilGrupos(p, dim){
+  const d=p.data||{};
+  if(dim==="oficio"){ const ofs=(Array.isArray(d.oficios)?d.oficios:[]).map(o=>o&&tidy(o.n)).filter(Boolean); return ofs.length?ofs:["Sin oficio indicado"]; }
+  if(dim==="localidad") return [d.localidad || d.ciudadResidencia || "Sin ubicación indicada"];
+  if(dim==="disponibilidad") return [d.disponibilidad || "Sin disponibilidad indicada"];
+  return ["Todos los perfiles"];
+}
+function agruparPerfiles(list, dim){
+  const map=new Map();
+  for(const p of list) for(const k of perfilGrupos(p,dim)){ if(!map.has(k)) map.set(k,[]); map.get(k).push(p); }
+  const groups=[...map.entries()].map(([key,items])=>({key,items}));
+  for(const g of groups) g.items.sort((a,b)=>(b.enviadoEn||"").localeCompare(a.enviadoEn||""));
+  groups.sort((a,b)=> b.items.length-a.items.length || a.key.localeCompare(b.key));
+  return groups;
+}
+
+function App(){
+  const accent="#e11d41";
+  const [screen,setScreen]=useState("landing");
+  const [data,setData]=useState(load);
+  useEffect(()=>{ save(data); },[data]);
+
+  const [inbox,setInbox]=useState(loadInbox);
+  const [selId,setSelId]=useState(null);
+  useEffect(()=>{ saveInbox(inbox); },[inbox]);
+
+  const setField=(id,v)=>setData(d=>({ ...d, [id]:v }));
+  const cargarEjemplo=()=>setData(EJEMPLO);
+  const reiniciar=()=>{ if(confirm("¿Borrar todas las respuestas y empezar de nuevo?")){ setData({}); setScreen("landing"); } };
+
+  const enviar=()=>{ setInbox(prev=>upsertPerfil(prev,data)); setScreen("sent"); };
+  const cargarEjemplos=()=>setInbox(prev=>sembrarPerfiles(prev));
+  const vaciarBandeja=()=>{ if(confirm("¿Vaciar la bandeja de perfiles registrados?")) setInbox([]); };
+  const abrirPerfil=(id)=>{ setSelId(id); setScreen("gestorPerfil"); };
+  const guardarPitch=(id,text)=>setInbox(prev=>prev.map(p=>p.id===id?{...p,pitch:text,pitchEditado:true}:p));
+  const restaurarPitch=(id)=>setInbox(prev=>prev.map(p=>p.id===id?{...p,pitch:(buildPitch(p.data).text||""),pitchEditado:false}:p));
+  const seleccionado = inbox.find(p=>p.id===selId)||null;
+
+  const faltantes=checkMissing(data);
+
+  return (
+    <div className="vc-app">
+      <header className="vc-header">
+        <button className="vc-brand" onClick={()=>setScreen("landing")}>
+          <span className="vc-logo" style={{background:accent}}><Icon name="user" size={18}/></span>
+          <span className="vc-brand-txt">
+            <strong>Perfil Claro</strong>
+            <small>Agencia Distrital de Empleo</small>
+          </span>
+        </button>
+        <div className="vc-header-tools">
+          {(screen==="form"||screen==="done"||screen==="sent") &&
+            <button className="vc-btn ghost sm" onClick={cargarEjemplo}>Cargar ejemplo</button>}
+          {(screen==="form"||screen==="done"||screen==="sent") &&
+            <button className="vc-btn ghost sm" onClick={reiniciar}>Reiniciar</button>}
+          {(screen==="gestor"||screen==="gestorPerfil") &&
+            <button className="vc-btn ghost sm" onClick={cargarEjemplos}>Cargar ejemplos</button>}
+          {(screen==="gestor"||screen==="gestorPerfil") &&
+            <button className="vc-btn ghost sm" onClick={vaciarBandeja} disabled={inbox.length===0}>Vaciar bandeja</button>}
+        </div>
+      </header>
+
+      <main className="vc-main">
+        {screen==="landing" && <Landing accent={accent} onStart={()=>setScreen("form")} onGestor={()=>setScreen("gestor")}/>}
+
+        {screen==="form" && <Wizard data={data} setField={setField} accent={accent} onDone={()=>setScreen("done")}/>}
+
+        {screen==="done" &&
+          <div className="vc-stage narrow">
+            <div className="vc-result-bar">
+              <h2>Su perfil</h2>
+              <div className="vc-result-actions">
+                <button className="vc-btn ghost sm" onClick={()=>setScreen("form")}>Editar respuestas</button>
+                <button className="vc-btn solid sm" style={{background:accent}}
+                  onClick={enviar} disabled={faltantes.length>0}>
+                  <Icon name="send" size={15}/> Enviar a la Agencia
+                </button>
+              </div>
+            </div>
+            {faltantes.length>0 &&
+              <p className="vc-err" style={{margin:"0 0 14px"}}>
+                Le faltan {faltantes.length} campo(s) obligatorio(s): {faltantes.map(m=>m.label).join(", ")}.
+              </p>}
+            <PitchCard data={data} accent={accent}/>
+            <PerfilDoc data={data} accent={accent}/>
+          </div>}
+
+        {screen==="sent" &&
+          <div className="vc-stage narrow">
+            <div className="vc-sent-card">
+              <div className="vc-sent-ico"><Icon name="check" size={30}/></div>
+              <h2>¡Su perfil quedó registrado!</h2>
+              <p className="vc-sent-lead">
+                Gracias, {tidy(data.nombre).split(" ")[0]||"a usted"}. La Agencia Distrital de Empleo
+                revisará su perfil y lo contactará por {(data.medioPreferido||"el medio indicado").toLowerCase()} cuando
+                haya una vacante que le sirva.
+              </p>
+              <div className="vc-sent-actions">
+                <button className="vc-btn ghost" onClick={()=>setScreen("done")}>Ver mi perfil</button>
+                <button className="vc-btn ghost" onClick={()=>setScreen("form")}>Editar mis datos</button>
+              </div>
+            </div>
+          </div>}
+
+        {screen==="gestor" &&
+          <GestorBandeja inbox={inbox} accent={accent} onOpen={abrirPerfil} onSeed={cargarEjemplos}/>}
+
+        {screen==="gestorPerfil" && (seleccionado
+          ? <GestorPerfil p={seleccionado} accent={accent} onBack={()=>setScreen("gestor")}
+              onSavePitch={guardarPitch} onRestorePitch={restaurarPitch}/>
+          : <div className="vc-stage narrow">
+              <p className="vc-doc-empty">Perfil no encontrado.</p>
+              <button className="vc-btn ghost" onClick={()=>setScreen("gestor")}>Volver a la bandeja</button>
+            </div>)}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
