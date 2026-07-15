@@ -183,7 +183,7 @@ h1, h2, h3 {
 
 .quicklinks {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   margin: 1rem 0 3.5rem;
@@ -416,7 +416,7 @@ h1, h2, h3 {
   .hero { grid-template-columns: 1fr; padding-top: 2.5rem; }
   .hero-figure { order: -1; max-width: 16rem; margin: 0 auto; }
   .quicklinks { grid-template-columns: repeat(2, 1fr); }
-  .quicklinks a:nth-child(3) { border-left: none; }
+  .quicklinks a:nth-child(odd) { border-left: none; }
   .entry { grid-template-columns: 1fr; gap: 0.4rem; }
   .kv-grid { grid-template-columns: 1fr; gap: 0; }
   .site-header .page { padding-top: 1.1rem; padding-bottom: 1.1rem; }
